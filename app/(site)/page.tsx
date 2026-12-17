@@ -15,6 +15,8 @@ import { HomeNumbers } from "@/app/components/home/HomeNumbers";
 import { HomeAbout } from "@/app/components/home/HomeAbout";
 import { HomeServices } from "@/app/components/home/HomeServices";
 import { HomeContact } from "@/app/components/home/HomeContact";
+import { HomeAsciiIntro } from "@/app/components/home/HomeAsciiIntro";
+import "@/app/components/home/ascii-intro.css";
 
 export function generateMetadata(): Metadata {
   return {
@@ -92,6 +94,7 @@ export default async function Home() {
         phone={settings.phone}
         cvPath={settings.resumeUrl}
       />
+      <HomeAsciiIntro />
     </>
   );
 }
