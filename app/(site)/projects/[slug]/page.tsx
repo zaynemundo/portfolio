@@ -19,6 +19,7 @@ import type { Chapter } from "@/app/components/work/CaseStudyChapterNav";
 import { AnimatedMetric } from "@/app/components/work/AnimatedMetric";
 import { ProcessTimeline } from "@/app/components/work/ProcessTimeline";
 import { BackToTop } from "@/app/components/BackToTop";
+import { Vehicle360Showcase } from "@/app/components/work/office-inspirations-vehicles/Vehicle360Showcase";
 import { optimizedImage } from "@/app/lib/image-src";
 
 interface Props {
@@ -421,6 +422,9 @@ export default async function CaseStudyPage({ params }: Props) {
 
           {/* Main content */}
           <div className="space-y-24 md:space-y-28">
+
+            {/* Office Inspirations vehicles — visible only once all three approved packages are staged */}
+            {slug === "office-inspirations" && <Vehicle360Showcase />}
 
             {/* ── Rich case study ── */}
             <>

@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "packages": [
+    {
+      "id": "isuzu-reward-one-door",
+      "label": "Isuzu Reward One-Door",
+      "entry": "isuzu-showcase/index.html",
+      "model": "isuzu-showcase/isuzu-web.glb",
+      "poster": "isuzu-showcase/poster.webp",
+      "files": [
+        "isuzu-showcase/index.html",
+        "isuzu-showcase/isuzu-web.glb",
+        "isuzu-showcase/poster.webp"
+      ]
+    },
+    {
+      "id": "isuzu-reward-two-door",
+      "label": "Isuzu Reward Two-Door",
+      "entry": "isuzu-reward-2-showcase/index.html",
+      "model": "isuzu-reward-2-showcase/isuzu-reward-2-web.glb",
+      "poster": "isuzu-reward-2-showcase/poster.webp",
+      "files": [
+        "isuzu-reward-2-showcase/index.html",
+        "isuzu-reward-2-showcase/isuzu-reward-2-web.glb",
+        "isuzu-reward-2-showcase/poster.webp"
+      ]
+    },
+    {
+      "id": "nissan-urvan",
+      "label": "Nissan Urvan",
+      "entry": "nissan-urvan-showcase/index.html",
+      "model": "nissan-urvan-showcase/nissan-urvan-web.glb",
+      "poster": "nissan-urvan-showcase/poster.webp",
+      "files": [
+        "nissan-urvan-showcase/index.html",
+        "nissan-urvan-showcase/nissan-urvan-web.glb",
+        "nissan-urvan-showcase/poster.webp"
+      ]
+    }
+  ]
+}
