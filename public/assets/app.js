@@ -16,7 +16,7 @@ const state = {
   lastFocused: null,
   pointer: { x: -100, y: -100, tx: -100, ty: -100 },
   cursorSeen: false,
-  orbitSecond: -1,
+  orbitRaf: 0,
   wheelLock: 0,
   touchStart: null,
   didNavigate: false,
@@ -89,7 +89,7 @@ function orbitLeft() {
       <div class="orbit-wrap" id="orbitWrap">
         <canvas class="orbit-lines" id="orbitCanvas" aria-hidden="true"></canvas>
         <div class="orbit-labels" id="orbitLabels" aria-hidden="true"></div>
-        <div class="orbit-center" id="orbitClock" role="timer" aria-label="Local time in Dubai">--<span class="colon">:</span>--</div>
+        <div class="orbit-center" id="orbitClock" role="timer" aria-label="Local time in Dubai">-- : --</div>
       </div>
     </div>`;
 }
@@ -233,102 +233,288 @@ function goToSlide(nextIndex, { automatic = false } = {}) {
   }
 }
 
+/* ── Orbit clock ─────────────────────────────────────────────────────────── */
+
+const ORBIT_SLOTS = 60;
+const ORBIT_STEP_DEG = 360 / ORBIT_SLOTS;
+const clockNumberFormat = new Intl.DateTimeFormat("en-GB", {
+  timeZone: PROFILE.timeZone,
+  hour: "2-digit",
+  minute: "2-digit",
+  hourCycle: "h23",
+});
+
+const clamp01 = (value) => Math.min(1, Math.max(0, value));
+const smoothStep = (edge0, edge1, value) => {
+  const t = clamp01((value - edge0) / (edge1 - edge0));
+  return t * t * (3 - 2 * t);
+};
+const easeOutQuart = (value) => 1 - Math.pow(1 - clamp01(value), 4);
+const easeInOutCubic = (value) => {
+  const t = clamp01(value);
+  return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+};
+const smoothOrbitUnit = (value) => 0.92 * easeInOutCubic(Math.pow(value, 1.25)) + 0.08 * value;
+
+function orbitClockTime(nowSeconds) {
+  // Same eased time base as the reference: the seconds ring advances
+  // continuously instead of holding still and jumping at a minute boundary.
+  const shifted = nowSeconds + 0.6;
+  const base = Math.floor(shifted);
+  return base + smoothOrbitUnit(shifted - base);
+}
+
+function orbitGeometry(width, height) {
+  // Reference geometry: a circular 60-slot ring with a 10–12px mono label,
+  // sized from the available orbit area.
+  const weight = 0.64;
+  const half = Math.min(width, height) / 2;
+  let fit = half * 0.92 * weight;
+  for (let pass = 0; pass < 2; pass += 1) {
+    const gap = Math.max(10, fit * 0.038) * 1.2;
+    const needed = fit * 1.01 + 4 + gap + 1;
+    if (needed > half) fit *= half / needed;
+  }
+  const lineRadius = Math.hypot(1.2, 0.7);
+  const radius = Math.min(
+    half - (12 * 1.2) / 2,
+    Math.max(
+      fit * 1.01 + 4 + 12 * 0.6,
+      (lineRadius * 12 + 5) / (2 * Math.sin(Math.PI / ORBIT_SLOTS)),
+    ),
+  );
+  const fontSize = Math.max(
+    10,
+    Math.min(12, (2 * radius * Math.sin(Math.PI / ORBIT_SLOTS)) / (lineRadius + 0.8)),
+  );
+  return { radius, fontSize };
+}
+
+function clockCharsMarkup(text) {
+  return [...text]
+    .map((ch) => {
+      const char = ch === " " ? "\u00a0" : ch;
+      return `<span class="orbit-ch${ch === ":" ? " is-colon" : ""}"><span class="orbit-ch-in">${char}</span></span>`;
+    })
+    .join("");
+}
+
+function paintClockText(clock, text, animate) {
+  const chars = [...text];
+  const existing = [...clock.children].filter((el) => el.classList.contains("orbit-ch"));
+  const canAnimate =
+    animate && !reduceMotion.matches && typeof Element.prototype.animate === "function";
+  if (existing.length !== chars.length) {
+    clock.innerHTML = clockCharsMarkup(text);
+    if (canAnimate) {
+      clock.querySelectorAll(".orbit-ch-in").forEach((inner, index) => {
+        inner.animate(
+          [{ transform: "translateY(120%)" }, { transform: "translateY(0)" }],
+          {
+            duration: 620,
+            delay: index * 50,
+            easing: "cubic-bezier(0.16, 1, 0.3, 1)",
+            fill: "backwards",
+          },
+        );
+      });
+    }
+    return;
+  }
+  let order = 0;
+  chars.forEach((ch, index) => {
+    const mask = existing[index];
+    const inner = mask.querySelector(".orbit-ch-in");
+    const next = ch === " " ? "\u00a0" : ch;
+    if (!inner || inner.textContent === next) return;
+    if (!canAnimate) {
+      inner.textContent = next;
+      return;
+    }
+    const delay = order * 50;
+    order += 1;
+    const easing = "cubic-bezier(0.16, 1, 0.3, 1)";
+    const old = inner;
+    old.classList.add("is-old");
+    old.setAttribute("aria-hidden", "true");
+    const outAnimation = old.animate(
+      [{ transform: "translateY(0)" }, { transform: "translateY(-120%)" }],
+      { duration: 620, delay, easing, fill: "forwards" },
+    );
+    const removeOld = () => old.remove();
+    if (outAnimation.finished && typeof outAnimation.finished.then === "function") {
+      outAnimation.finished.then(removeOld, removeOld);
+    } else {
+      window.setTimeout(removeOld, 700 + delay);
+    }
+    const incoming = document.createElement("span");
+    incoming.className = "orbit-ch-in";
+    incoming.textContent = next;
+    mask.appendChild(incoming);
+    incoming.animate(
+      [{ transform: "translateY(120%)" }, { transform: "translateY(0)" }],
+      { duration: 620, delay, easing, fill: "backwards" },
+    );
+  });
+}
+
 function updateClock() {
   if (state.route !== "home") return;
   const clock = document.getElementById("orbitClock");
   if (!clock) return;
-  const parts = new Intl.DateTimeFormat("en-GB", {
-    timeZone: PROFILE.timeZone,
-    hour: "2-digit",
-    minute: "2-digit",
-    second: "2-digit",
-    hourCycle: "h23",
-  }).formatToParts(new Date());
+  const parts = clockNumberFormat.formatToParts(new Date());
   const value = Object.fromEntries(parts.map((part) => [part.type, part.value]));
   const hour = value.hour || "00";
   const minute = value.minute || "00";
-  const second = Number(value.second || 0);
-  const key = `${hour}:${minute}:${second}`;
-  if (clock.dataset.key !== key) {
-    clock.dataset.key = key;
-    clock.innerHTML = `${hour}<span class="colon">:</span>${minute}`;
-    clock.setAttribute("aria-label", `Local time in Dubai: ${hour}:${minute}`);
-  }
-  if (state.orbitSecond !== second) {
-    state.orbitSecond = second;
-    drawOrbit(second, Number(minute));
-  }
+  const key = `${hour}:${minute}`;
+  if (clock.dataset.key === key) return;
+  const first = !clock.dataset.key;
+  clock.dataset.key = key;
+  paintClockText(clock, `${hour} : ${minute}`, !first);
+  clock.setAttribute("aria-label", `Local time in Dubai: ${hour}:${minute}`);
 }
 
-function drawOrbit(second, minute) {
+function startOrbitClock() {
   const wrap = document.getElementById("orbitWrap");
   const canvas = document.getElementById("orbitCanvas");
-  const labels = document.getElementById("orbitLabels");
-  if (!wrap || !canvas || !labels) return;
-  const rect = wrap.getBoundingClientRect();
-  const w = rect.width;
-  const h = rect.height;
-  if (w < 10 || h < 10) return;
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  canvas.width = Math.round(w * dpr);
-  canvas.height = Math.round(h * dpr);
+  const labelHost = document.getElementById("orbitLabels");
+  if (!wrap || !canvas || !labelHost) return;
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  ctx.clearRect(0, 0, w, h);
 
-  const cx = w * 0.5;
-  const cy = h * 0.519;
-  // One radius for both axes keeps the seconds orbit perfectly circular
-  // instead of stretching into an ellipse on taller panels.
-  const radius = Math.min(w * 0.34, h * 0.3, 218);
-  const count = Math.min(second, 59);
-  // Always reserve one 6° slot per tick (0–59). A full 360° turn is reached
-  // only at 60, rather than compressing the labels by the number shown.
-  const step = (Math.PI * 2) / 60;
-  const start = ((-90 + minute * 4.2) * Math.PI) / 180;
-  const invert = state.inverted;
-  const normalColor = invert ? "#1a0902" : "#fef3ee";
-  const accentColor = invert ? "#ff5610" : "#ff5610";
-  let labelMarkup = "";
+  labelHost.replaceChildren();
+  const labelEls = Array.from({ length: ORBIT_SLOTS }, (_, slot) => {
+    const el = document.createElement("span");
+    el.className = "orbit-label";
+    el.textContent = pad2(slot);
+    el.style.display = "none";
+    labelHost.appendChild(el);
+    return el;
+  });
+  let width = 0;
+  let height = 0;
+  let dpr = 1;
 
-  for (let i = 0; i <= count; i += 1) {
-    const angle = start - i * step;
-    const x = cx + Math.cos(angle) * radius;
-    const y = cy + Math.sin(angle) * radius;
-    const isNow = i === count;
-    labelMarkup += `<span class="orbit-label${isNow ? " is-now" : ""}" style="left:${x.toFixed(2)}px;top:${y.toFixed(2)}px">${pad2(i)}</span>`;
+  const resize = () => {
+    const rect = wrap.getBoundingClientRect();
+    width = rect.width;
+    height = rect.height;
+    if (width < 2 || height < 2) return;
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const pixelWidth = Math.round(width * dpr);
+    const pixelHeight = Math.round(height * dpr);
+    if (canvas.width !== pixelWidth || canvas.height !== pixelHeight) {
+      canvas.width = pixelWidth;
+      canvas.height = pixelHeight;
+    }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  };
 
-    // A fan of slender, gently bowed orbit lines converging near the clock.
-    const sx = cx + Math.cos(angle) * radius * 0.055;
-    const sy = cy + Math.sin(angle) * radius * 0.055 - 3;
-    const tx = x;
-    const ty = y;
-    const mx = (sx + tx) / 2;
-    const my = (sy + ty) / 2;
-    const dx = tx - sx;
-    const dy = ty - sy;
-    const length = Math.hypot(dx, dy) || 1;
-    const bend = (i % 2 === 0 ? 1 : -1) * Math.min(19, length * 0.065);
-    ctx.beginPath();
-    ctx.moveTo(sx, sy);
-    ctx.quadraticCurveTo(mx + (-dy / length) * bend, my + (dx / length) * bend, tx, ty);
-    ctx.strokeStyle = isNow ? accentColor : normalColor;
-    ctx.globalAlpha = isNow ? 0.68 : 0.125;
-    ctx.lineWidth = isNow ? 1 : 0.85;
-    ctx.stroke();
-  }
-  ctx.globalAlpha = 1;
-  labels.innerHTML = labelMarkup;
+  const accentColor = [255, 86, 16, 1];
+  const blendColor = (from, to, mix) =>
+    `rgba(${Math.round(from[0] + (to[0] - from[0]) * mix)}, ${Math.round(
+      from[1] + (to[1] - from[1]) * mix,
+    )}, ${Math.round(from[2] + (to[2] - from[2]) * mix)}, ${(
+      from[3] +
+      (to[3] - from[3]) * mix
+    ).toFixed(3)})`;
+
+  const frame = () => {
+    if (state.route !== "home" || !wrap.isConnected) return;
+    state.orbitRaf = window.requestAnimationFrame(frame);
+    const rect = wrap.getBoundingClientRect();
+    if (rect.width !== width || rect.height !== height) resize();
+    if (width < 2 || height < 2) return;
+
+    const now = Date.now() / 1000;
+    const minuteStart = Math.floor(now / 60) * 60;
+    const currentSecond = Math.floor(now) - minuteStart;
+    const fraction = now - Math.floor(now);
+    const reduced = reduceMotion.matches;
+    const smoothTime = reduced ? Math.floor(now) + 1 : orbitClockTime(now);
+    const { radius, fontSize } = orbitGeometry(width, height);
+    wrap.style.setProperty("--orbit-fs", `${fontSize.toFixed(2)}px`);
+    ctx.clearRect(0, 0, width, height);
+
+    const cx = width / 2;
+    const cy = height / 2;
+    const bodyColor = state.inverted ? [26, 9, 2, 0.6] : [254, 243, 238, 0.6];
+    const bodyLine = state.inverted ? "#1a0902" : "#fef3ee";
+    const labelLineRadius = Math.max(0, radius - fontSize * 0.6 - 6);
+    const lineStartRadius = Math.min(10, radius * 0.055);
+
+    for (let slot = 0; slot < ORBIT_SLOTS; slot += 1) {
+      const el = labelEls[slot];
+      if (slot > currentSecond) {
+        if (el.style.display !== "none") el.style.display = "none";
+        continue;
+      }
+      if (el.style.display === "none") el.style.display = "";
+
+      const angleDeg = 180 - ORBIT_STEP_DEG * (smoothTime - (minuteStart + slot + 1));
+      const angle = (angleDeg * Math.PI) / 180;
+      const isCurrent = slot === currentSecond;
+      const entering = isCurrent && !reduced && fraction < 0.45;
+      let labelRadius = radius;
+      let opacity = 1;
+      let blur = 0;
+      let color = "";
+      let lineScale = 1;
+
+      if (entering) {
+        const enterProgress = easeOutQuart(fraction / 0.45);
+        labelRadius = radius * (1 + 0.254 * (1 - enterProgress));
+        lineScale = enterProgress;
+        opacity = smoothStep(0, 0.1, fraction);
+        blur = 1.5 * (1 - enterProgress);
+        color = blendColor(accentColor, bodyColor, smoothStep(0.1, 0.28, fraction));
+        el.style.opacity = opacity.toFixed(3);
+        el.style.filter = blur > 0.05 ? `blur(${blur.toFixed(2)}px)` : "";
+        el.style.color = color;
+      } else if (el.dataset.current === "1" || isCurrent) {
+        el.style.opacity = "";
+        el.style.filter = "";
+        el.style.color = "";
+      }
+      el.dataset.current = isCurrent ? "1" : "0";
+
+      const x = cx + Math.cos(angle) * labelRadius;
+      const y = cy - Math.sin(angle) * labelRadius;
+      el.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0) translate(-50%, -50%)`;
+
+      // A fan of slender, gently bowed orbit lines converging near the clock.
+      const tx = cx + Math.cos(angle) * labelLineRadius * lineScale;
+      const ty = cy - Math.sin(angle) * labelLineRadius * lineScale;
+      const sx = cx + Math.cos(angle) * lineStartRadius;
+      const sy = cy - Math.sin(angle) * lineStartRadius - 3;
+      const midX = (sx + tx) / 2;
+      const midY = (sy + ty) / 2;
+      const dx = tx - sx;
+      const dy = ty - sy;
+      const length = Math.hypot(dx, dy) || 1;
+      const bend = (slot % 2 === 0 ? 1 : -1) * Math.min(19, length * 0.065);
+      ctx.beginPath();
+      ctx.moveTo(sx, sy);
+      ctx.quadraticCurveTo(midX + (-dy / length) * bend, midY + (dx / length) * bend, tx, ty);
+      ctx.strokeStyle = isCurrent ? "#ff5610" : bodyLine;
+      ctx.globalAlpha = isCurrent ? 0.68 : 0.125;
+      ctx.lineWidth = isCurrent ? 1 : 0.85;
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+  };
+
+  resize();
+  state.orbitRaf = window.requestAnimationFrame(frame);
 }
 
 function setupHome() {
   state.index = 0;
-  state.orbitSecond = -1;
   paintSlides();
   resetAutoAdvance();
   updateClock();
   state.timers.push(window.setInterval(updateClock, 250));
+  startOrbitClock();
 
   const carousel = document.getElementById("carousel");
   if (carousel) {
@@ -541,6 +727,10 @@ function renderNotFound() {
 function clearRouteTimers() {
   window.clearInterval(state.autoTimer);
   state.autoTimer = null;
+  if (state.orbitRaf) {
+    window.cancelAnimationFrame(state.orbitRaf);
+    state.orbitRaf = 0;
+  }
   state.timers.forEach((timer) => {
     window.clearInterval(timer);
     window.clearTimeout(timer);
@@ -659,12 +849,6 @@ function toggleInvert() {
     window.localStorage.setItem("zm-invert", state.inverted ? "on" : "off");
   } catch (error) {}
   syncControls();
-  if (state.route === "home") {
-    const clock = document.getElementById("orbitClock");
-    const second = state.orbitSecond < 0 ? 0 : state.orbitSecond;
-    const minute = Number((clock?.dataset.key || "00:00:00").split(":")[1] || 0);
-    drawOrbit(second, minute);
-  }
 }
 
 function ensureAudio() {
@@ -880,19 +1064,6 @@ function bindGlobalEvents() {
   window.addEventListener("popstate", () => {
     state.didNavigate = true;
     renderRoute({ focus: true });
-  });
-
-  let resizeTimer = null;
-  window.addEventListener("resize", () => {
-    window.clearTimeout(resizeTimer);
-    resizeTimer = window.setTimeout(() => {
-      if (state.route === "home") {
-        const clock = document.getElementById("orbitClock");
-        const second = state.orbitSecond < 0 ? 0 : state.orbitSecond;
-        const minute = Number((clock?.dataset.key || "00:00:00").split(":")[1] || 0);
-        drawOrbit(second, minute);
-      }
-    }, 110);
   });
 
   document.addEventListener("visibilitychange", () => {
