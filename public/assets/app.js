@@ -17,6 +17,7 @@ const state = {
   pointer: { x: -100, y: -100, tx: -100, ty: -100 },
   cursorSeen: false,
   orbitRaf: 0,
+  orbitCleanup: [],
   wheelLock: 0,
   touchStart: null,
   didNavigate: false,
@@ -394,6 +395,9 @@ function startOrbitClock() {
   let width = 0;
   let height = 0;
   let dpr = 1;
+  let lastFrame = 0;
+  const lineStates = new Map();
+  const pointer = { x: -1e4, y: -1e4, vx: 0, vy: 0, active: false };
 
   const resize = () => {
     const rect = wrap.getBoundingClientRect();
@@ -410,6 +414,29 @@ function startOrbitClock() {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   };
 
+  const handlePointerMove = (event) => {
+    if (event.pointerType !== "mouse") return;
+    const rect = wrap.getBoundingClientRect();
+    const x = event.clientX - rect.left;
+    const y = event.clientY - rect.top;
+    if (pointer.active) {
+      pointer.vx = x - pointer.x;
+      pointer.vy = y - pointer.y;
+    }
+    pointer.x = x;
+    pointer.y = y;
+    pointer.active = true;
+  };
+  const handlePointerLeave = () => {
+    pointer.active = false;
+    pointer.vx = 0;
+    pointer.vy = 0;
+  };
+  window.addEventListener("pointermove", handlePointerMove, { passive: true });
+  document.addEventListener("pointerleave", handlePointerLeave);
+  state.orbitCleanup.push(() => window.removeEventListener("pointermove", handlePointerMove));
+  state.orbitCleanup.push(() => document.removeEventListener("pointerleave", handlePointerLeave));
+
   const accentColor = [255, 86, 16, 1];
   const blendColor = (from, to, mix) =>
     `rgba(${Math.round(from[0] + (to[0] - from[0]) * mix)}, ${Math.round(
@@ -418,6 +445,16 @@ function startOrbitClock() {
       from[3] +
       (to[3] - from[3]) * mix
     ).toFixed(3)})`;
+  const stringPhysics = {
+    stiffness: 140,
+    damping: 14,
+    inertia: 1.2,
+    pluck: 260,
+    windAmp: 18,
+    mouseRadius: 250,
+    mouseForce: 2400,
+    maxBend: 60,
+  };
 
   const frame = () => {
     if (state.route !== "home" || !wrap.isConnected) return;
@@ -426,6 +463,9 @@ function startOrbitClock() {
     if (rect.width !== width || rect.height !== height) resize();
     if (width < 2 || height < 2) return;
 
+    const perfNow = performance.now();
+    const delta = lastFrame ? Math.min(0.033, (perfNow - lastFrame) / 1000) : 1 / 60;
+    lastFrame = perfNow;
     const now = Date.now() / 1000;
     const minuteStart = Math.floor(now / 60) * 60;
     const currentSecond = Math.floor(now) - minuteStart;
@@ -441,7 +481,8 @@ function startOrbitClock() {
     const bodyColor = state.inverted ? [26, 9, 2, 0.6] : [254, 243, 238, 0.6];
     const bodyLine = state.inverted ? "#1a0902" : "#fef3ee";
     const labelLineRadius = Math.max(0, radius - fontSize * 0.6 - 6);
-    const lineStartRadius = Math.min(10, radius * 0.055);
+    const usedLineIds = new Set();
+    ctx.lineCap = "round";
 
     for (let slot = 0; slot < ORBIT_SLOTS; slot += 1) {
       const el = labelEls[slot];
@@ -482,25 +523,93 @@ function startOrbitClock() {
       const y = cy - Math.sin(angle) * labelRadius;
       el.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0) translate(-50%, -50%)`;
 
-      // A fan of slender, gently bowed orbit lines converging near the clock.
+      // A fan of plucked strings. Wind, spring inertia and the newest line's
+      // entry keep each line gently wiggling like the reference.
       const tx = cx + Math.cos(angle) * labelLineRadius * lineScale;
       const ty = cy - Math.sin(angle) * labelLineRadius * lineScale;
-      const sx = cx + Math.cos(angle) * lineStartRadius;
-      const sy = cy - Math.sin(angle) * lineStartRadius - 3;
-      const midX = (sx + tx) / 2;
-      const midY = (sy + ty) / 2;
-      const dx = tx - sx;
-      const dy = ty - sy;
-      const length = Math.hypot(dx, dy) || 1;
-      const bend = (slot % 2 === 0 ? 1 : -1) * Math.min(19, length * 0.065);
+      const lineId = minuteStart + slot;
+      usedLineIds.add(lineId);
+      let string = lineStates.get(lineId);
+      if (!string) {
+        string = {
+          bend: 0,
+          vel: 0,
+          px: tx,
+          py: ty,
+          seen: false,
+          phase: Math.random() * Math.PI * 2,
+          period: 5 + Math.random() * 6,
+          pluckDir: Math.random() < 0.5 ? -1 : 1,
+        };
+        lineStates.set(lineId, string);
+      }
+      const segmentX = tx - cx;
+      const segmentY = ty - cy;
+      const segmentLength = Math.max(1, Math.hypot(segmentX, segmentY));
+      const unitX = segmentX / segmentLength;
+      const unitY = segmentY / segmentLength;
+      if (!reduced) {
+        if (string.seen) {
+          string.bend -=
+            ((tx - string.px) * -unitY + (ty - string.py) * unitX) *
+            0.5 *
+            stringPhysics.inertia;
+        }
+        if (!string.seen && entering) {
+          string.vel += stringPhysics.pluck * string.pluckDir;
+        }
+        string.seen = true;
+        const wind =
+          Math.sin((now / string.period) * Math.PI * 2 + string.phase) *
+          stringPhysics.windAmp;
+        if (pointer.active) {
+          const squaredLength = segmentX * segmentX + segmentY * segmentY || 1;
+          const along = clamp01(
+            ((pointer.x - cx) * segmentX + (pointer.y - cy) * segmentY) / squaredLength,
+          );
+          const nearestX = cx + segmentX * along;
+          const nearestY = cy + segmentY * along;
+          const distance = Math.hypot(pointer.x - nearestX, pointer.y - nearestY);
+          if (distance < stringPhysics.mouseRadius) {
+            const proximity =
+              Math.pow(1 - distance / stringPhysics.mouseRadius, 1.7) * Math.sin(Math.PI * along);
+            const side =
+              Math.sign((pointer.x - nearestX) * -unitY + (pointer.y - nearestY) * unitX) || 1;
+            const energy = Math.min(2.2, 0.4 + Math.hypot(pointer.vx, pointer.vy) * 0.08);
+            string.vel -=
+              side * proximity * stringPhysics.mouseForce * energy * delta;
+          }
+        }
+        const acceleration =
+          -stringPhysics.stiffness * (string.bend - wind) - stringPhysics.damping * string.vel;
+        string.vel += acceleration * delta;
+        string.bend = Math.max(
+          -stringPhysics.maxBend,
+          Math.min(stringPhysics.maxBend, string.bend + string.vel * delta),
+        );
+      } else {
+        string.bend = 0;
+        string.vel = 0;
+        string.seen = true;
+      }
+      string.px = tx;
+      string.py = ty;
+
+      const controlX = (cx + tx) / 2 + -unitY * string.bend * 2;
+      const controlY = (cy + ty) / 2 + unitX * string.bend * 2;
       ctx.beginPath();
-      ctx.moveTo(sx, sy);
-      ctx.quadraticCurveTo(midX + (-dy / length) * bend, midY + (dx / length) * bend, tx, ty);
+      ctx.moveTo(cx, cy);
+      ctx.quadraticCurveTo(controlX, controlY, tx, ty);
       ctx.strokeStyle = isCurrent ? "#ff5610" : bodyLine;
       ctx.globalAlpha = isCurrent ? 0.68 : 0.125;
       ctx.lineWidth = isCurrent ? 1 : 0.85;
       ctx.stroke();
     }
+    for (const lineId of lineStates.keys()) {
+      if (!usedLineIds.has(lineId)) lineStates.delete(lineId);
+    }
+    pointer.vx *= 0.85;
+    pointer.vy *= 0.85;
     ctx.globalAlpha = 1;
   };
 
@@ -731,6 +840,8 @@ function clearRouteTimers() {
     window.cancelAnimationFrame(state.orbitRaf);
     state.orbitRaf = 0;
   }
+  state.orbitCleanup.forEach((cleanup) => cleanup());
+  state.orbitCleanup = [];
   state.timers.forEach((timer) => {
     window.clearInterval(timer);
     window.clearTimeout(timer);
