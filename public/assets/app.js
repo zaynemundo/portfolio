@@ -304,7 +304,10 @@ function paintClockText(clock, text, animate) {
   const chars = [...text];
   const existing = [...clock.children].filter((el) => el.classList.contains("orbit-ch"));
   const canAnimate =
-    animate && !reduceMotion.matches && typeof Element.prototype.animate === "function";
+    animate &&
+    !document.hidden &&
+    !reduceMotion.matches &&
+    typeof Element.prototype.animate === "function";
   if (existing.length !== chars.length) {
     clock.innerHTML = clockCharsMarkup(text);
     if (canAnimate) {
@@ -325,29 +328,50 @@ function paintClockText(clock, text, animate) {
   let order = 0;
   chars.forEach((ch, index) => {
     const mask = existing[index];
-    const inner = mask.querySelector(".orbit-ch-in");
     const next = ch === " " ? "\u00a0" : ch;
-    if (!inner || inner.textContent === next) return;
+    const current = [...mask.querySelectorAll(".orbit-ch-in:not(.is-old)")].pop();
+    if (!current) {
+      // Defensive: never leave a slot empty or stacked after an interrupted roll.
+      mask.replaceChildren();
+      const replacement = document.createElement("span");
+      replacement.className = "orbit-ch-in";
+      replacement.textContent = next;
+      mask.appendChild(replacement);
+      return;
+    }
+    mask.querySelectorAll(".orbit-ch-in.is-old").forEach((el) => el.remove());
+    if (current.textContent === next) return;
     if (!canAnimate) {
-      inner.textContent = next;
+      current.textContent = next;
+      current.classList.remove("is-old");
+      current.style.position = "";
+      current.style.left = "";
+      current.style.top = "";
       return;
     }
     const delay = order * 50;
     order += 1;
     const easing = "cubic-bezier(0.16, 1, 0.3, 1)";
-    const old = inner;
+    const old = current;
     old.classList.add("is-old");
+    // Take the outgoing digit out of flow inline as well as by class so a
+    // paused tab can never paint the old and new digits side by side.
+    old.style.position = "absolute";
+    old.style.left = "0";
+    old.style.top = "0";
     old.setAttribute("aria-hidden", "true");
+    void mask.offsetWidth;
     const outAnimation = old.animate(
       [{ transform: "translateY(0)" }, { transform: "translateY(-120%)" }],
       { duration: 620, delay, easing, fill: "forwards" },
     );
-    const removeOld = () => old.remove();
+    const removeOld = () => {
+      if (old.isConnected) old.remove();
+    };
     if (outAnimation.finished && typeof outAnimation.finished.then === "function") {
       outAnimation.finished.then(removeOld, removeOld);
-    } else {
-      window.setTimeout(removeOld, 700 + delay);
     }
+    window.setTimeout(removeOld, 1300 + delay);
     const incoming = document.createElement("span");
     incoming.className = "orbit-ch-in";
     incoming.textContent = next;
@@ -363,15 +387,17 @@ function updateClock() {
   if (state.route !== "home") return;
   const clock = document.getElementById("orbitClock");
   if (!clock) return;
-  const parts = clockNumberFormat.formatToParts(new Date());
+  const now = new Date();
+  const parts = clockNumberFormat.formatToParts(now);
   const value = Object.fromEntries(parts.map((part) => [part.type, part.value]));
   const hour = value.hour || "00";
   const minute = value.minute || "00";
   const key = `${hour}:${minute}`;
   if (clock.dataset.key === key) return;
   const first = !clock.dataset.key;
+  const freshMinute = now.getTime() % 60000 < 1500;
   clock.dataset.key = key;
-  paintClockText(clock, `${hour} : ${minute}`, !first);
+  paintClockText(clock, `${hour} : ${minute}`, !first && freshMinute);
   clock.setAttribute("aria-label", `Local time in Dubai: ${hour}:${minute}`);
 }
 
