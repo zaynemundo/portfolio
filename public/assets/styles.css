@@ -392,7 +392,7 @@ html[data-invert="on"] .panel-left {
   border: 0;
   background: transparent;
   color: var(--ink);
-  font: 500 11px/1 var(--mono);
+  font: 500 12px/1 var(--mono);
   letter-spacing: 0.012em;
   text-transform: uppercase;
   white-space: nowrap;
@@ -477,7 +477,7 @@ html[data-invert="on"] .panel-left {
 .orbit-label {
   position: absolute;
   color: var(--ink);
-  font: 400 10px/1 var(--mono);
+  font: 400 11px/1 var(--mono);
   letter-spacing: 0.01em;
   opacity: 0.58;
   transform: translate(-50%, -50%);
@@ -808,7 +808,7 @@ html[data-invert="on"] .hero-media img {
   align-self: start;
   margin-top: 3px;
   color: var(--project-accent, #ff8caf);
-  font: 500 11px/1 var(--mono);
+  font: 500 12px/1 var(--mono);
   letter-spacing: 0.03em;
 }
 
