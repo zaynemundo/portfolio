@@ -2,7 +2,9 @@
 
 import Link from "next/link";
 
-const year = new Date().getFullYear();
+// Keep the year fixed: a prerendered Workers build can evaluate `new Date()` as
+// 1970, which mismatches the browser year during hydration. Update yearly.
+const year = 2026;
 
 const pages = [
   { label: "Home", href: "/" },
