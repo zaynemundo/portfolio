@@ -1,0 +1,925 @@
+import { PROFILE, PROJECTS, GALLERY } from "./data.js";
+
+const app = document.getElementById("app");
+const root = document.documentElement;
+const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+const state = {
+  route: "home",
+  slug: null,
+  index: 0,
+  inverted: root.dataset.invert === "on",
+  soundOn: false,
+  audio: null,
+  timers: [],
+  autoTimer: null,
+  lastFocused: null,
+  pointer: { x: -100, y: -100, tx: -100, ty: -100 },
+  cursorSeen: false,
+  orbitSecond: -1,
+  wheelLock: 0,
+  touchStart: null,
+  didNavigate: false,
+};
+
+const ICONS = {
+  work: `<svg viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="2.4" y="2.4" width="4.6" height="4.6" rx="1" fill="currentColor"/><rect x="11" y="2.4" width="4.6" height="4.6" rx="1" fill="currentColor"/><rect x="2.4" y="11" width="4.6" height="4.6" rx="1" fill="currentColor"/><rect x="11" y="11" width="4.6" height="4.6" rx="1" fill="currentColor"/></svg>`,
+  about: `<svg viewBox="0 0 18 18" fill="none" aria-hidden="true"><circle cx="9" cy="6" r="2.7" stroke="currentColor" stroke-width="1.35"/><path d="M3.6 15c.5-3 2.5-4.6 5.4-4.6s4.9 1.6 5.4 4.6" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/></svg>`,
+  play: `<svg viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M9 2.1l1.55 4.15L15 6.4l-3.45 2.82 1.16 4.55L9 11.24l-3.71 2.53L6.45 9.22 3 6.4l4.45-.15L9 2.1z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>`,
+  contrast: `<svg viewBox="0 0 18 18" fill="none" aria-hidden="true"><circle cx="9" cy="9" r="6.2" stroke="currentColor" stroke-width="1.35"/><path d="M9 2.8a6.2 6.2 0 010 12.4V2.8z" fill="currentColor"/></svg>`,
+  sound: `<svg viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M2.2 10.7c1.3-3.3 2.6-3.3 3.9 0s2.6 3.3 3.9 0 2.6-3.3 3.9 0 1.4 2.1 1.9 1.4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>`,
+};
+
+const pad2 = (n) => String(n).padStart(2, "0");
+const escapeHtml = (value = "") =>
+  String(value)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
+
+function projectBySlug(slug) {
+  return PROJECTS.find((project) => project.slug === slug);
+}
+
+function topNav(route) {
+  const workActive = route === "home" || route === "project";
+  return `
+    <header class="top-nav">
+      <a class="nav-brand" href="/" aria-label="Zayne Mundo — home">ZM<span>.</span></a>
+      <nav class="top-nav__links" aria-label="Primary">
+        <a href="/" class="${workActive ? "is-active" : ""}"${workActive ? ' aria-current="page"' : ""}>Work</a>
+        <a href="/about" class="${route === "about" ? "is-active" : ""}"${route === "about" ? ' aria-current="page"' : ""}>About</a>
+        <a href="/playground" class="${route === "playground" ? "is-active" : ""}"${route === "playground" ? ' aria-current="page"' : ""}>Playground</a>
+      </nav>
+      <a class="top-nav__mail" href="mailto:${PROFILE.email}">${PROFILE.email.replace("@", "@")} <span aria-hidden="true">↗</span></a>
+      ${route !== "home" ? `<a class="top-nav__back" href="/">← Work</a>` : ""}
+    </header>`;
+}
+
+function mobileDock(route) {
+  const active = route === "project" ? "home" : route;
+  const label = { home: "Work", about: "About", playground: "Play" }[active];
+  const link = (target, icon, text) => {
+    const isActive = active === target;
+    return `<a class="dock-link ${isActive ? "is-active" : ""}" href="${target === "home" ? "/" : "/" + target}" aria-label="${text}"${isActive ? ' aria-current="page"' : ""}>${ICONS[icon]}<span>${text}</span></a>`;
+  };
+  return `
+    <nav class="mobile-dock" aria-label="Mobile navigation">
+      ${link("home", "work", "Work")}
+      ${link("about", "about", "About")}
+      ${link("playground", "play", "Play")}
+      <span class="dock-sep" aria-hidden="true"></span>
+      <button class="dock-button" type="button" data-invert aria-label="Invert color" aria-pressed="${state.inverted}">${ICONS.contrast}</button>
+      <button class="dock-button" type="button" data-sound aria-label="Toggle ambient sound" aria-pressed="${state.soundOn}">${ICONS.sound}</button>
+    </nav>`;
+}
+
+function leftControls() {
+  return `
+    <div class="left-controls">
+      <button class="text-control" type="button" data-invert aria-pressed="${state.inverted}">Invert color</button>
+      <button class="text-control" type="button" data-sound aria-pressed="${state.soundOn}">
+        <span>Sound:</span><span class="sound-mark" aria-hidden="true"></span>
+      </button>
+    </div>`;
+}
+
+function orbitLeft() {
+  return `
+    <div class="orbit-stage">
+      <div class="orbit-wrap" id="orbitWrap">
+        <canvas class="orbit-lines" id="orbitCanvas" aria-hidden="true"></canvas>
+        <div class="orbit-labels" id="orbitLabels" aria-hidden="true"></div>
+        <div class="orbit-center" id="orbitClock" role="timer" aria-label="Local time in Dubai">--<span class="colon">:</span>--</div>
+      </div>
+    </div>`;
+}
+
+function curvedCopy(id, text, kicker) {
+  return `
+    <svg class="arc-copy" viewBox="0 0 600 976" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${escapeHtml(kicker)}">
+      <defs>
+        <linearGradient id="${id}" x1="90" y1="720" x2="570" y2="230" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stop-color="#ffffff"/>
+          <stop offset="0.22" stop-color="#ffffff"/>
+          <stop offset="0.29" stop-color="#ff5d1a"/>
+          <stop offset="0.63" stop-color="#c34516"/>
+          <stop offset="0.83" stop-color="#64240f"/>
+          <stop offset="1" stop-color="#32140b"/>
+        </linearGradient>
+      </defs>
+      <path id="${id}-path" d="M 102 708 C 170 520, 320 360, 566 245" fill="none"/>
+      <text fill="url(#${id})" font-size="105">
+        <textPath href="#${id}-path" startOffset="0%" textLength="602" lengthAdjust="spacingAndGlyphs">${escapeHtml(text)}</textPath>
+      </text>
+    </svg>`;
+}
+
+function leftPanel(route, content, label = PROFILE.location.toUpperCase()) {
+  return `
+    <aside class="panel panel-left panel-left--${route}" aria-label="Studio details and appearance">
+      <p class="left-location">${label}</p>
+      ${content}
+      ${leftControls()}
+    </aside>`;
+}
+
+function shell(route, left, right) {
+  return `
+    <div class="site-shell route-${route}">
+      ${left}
+      <section class="panel panel-right ${route === "home" ? "panel-right--home" : "panel-right--page"}" id="main" tabindex="-1" aria-label="${route === "home" ? "Selected work" : "Content"}">
+        ${topNav(route)}
+        ${right}
+        ${mobileDock(route)}
+      </section>
+    </div>`;
+}
+
+/* ── Home ────────────────────────────────────────────────────────────────── */
+
+function heroSlide(project, index) {
+  const n = PROJECTS.length;
+  const prev = PROJECTS[(index - 1 + n) % n];
+  const next = PROJECTS[(index + 1) % n];
+  const dim = { "nordic-home-healthcare": "0.55", "jr-design": "0.6" }[project.slug] || "0.67";
+  const dimMobile = { "nordic-home-healthcare": "0.69", "jr-design": "0.73" }[project.slug] || "0.84";
+  return `
+    <article class="hero-slide" data-slide="${index}" data-slug="${project.slug}" style="--project-accent:${project.accent};--hero-dim:${dim};--hero-dim-mobile:${dimMobile}" aria-roledescription="slide" aria-label="${index + 1} of ${n}: ${escapeHtml(project.title)}" aria-hidden="true">
+      <a class="hero-media" href="/work/${project.slug}" tabindex="-1" aria-label="View ${escapeHtml(project.title)} case study">
+        <img src="${project.hero}" srcset="${project.heroSm} 640w, ${project.hero} 1200w" sizes="(max-width: 900px) calc(100vw - 28px), 58vw" width="1200" height="1500" alt="${escapeHtml(project.heroAlt)}" ${index === 0 ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">
+      </a>
+      <div class="project-overlay" aria-hidden="true">
+        <span class="ov-index">${project.n}</span>
+        <div class="ov-rail ov-category">
+          <span class="adj">${escapeHtml(prev.category)}</span>
+          <span class="is-current">${escapeHtml(project.category)}</span>
+          <span class="adj">${escapeHtml(next.category)}</span>
+        </div>
+        <span class="ov-cross" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <div class="ov-rail ov-titles">
+          <span class="adj">${escapeHtml(prev.title)}</span>
+          <a class="is-current" href="/work/${project.slug}" tabindex="-1">${escapeHtml(project.title)}</a>
+          <span class="adj">${escapeHtml(next.title)}</span>
+        </div>
+        <span class="ov-year">${escapeHtml(project.year)}</span>
+      </div>
+    </article>`;
+}
+
+function renderHome() {
+  const right = `
+    <div class="carousel" id="carousel" aria-live="off">
+      ${PROJECTS.map(heroSlide).join("")}
+      <div class="grain" aria-hidden="true"></div>
+      <div class="carousel-dots" role="tablist" aria-label="Choose a project">
+        ${PROJECTS.map((p, i) => `<button class="carousel-dot" type="button" role="tab" data-slide-to="${i}" aria-label="Show ${escapeHtml(p.title)}" aria-selected="${i === 0}"></button>`).join("")}
+      </div>
+      <span class="carousel-hint" aria-hidden="true">↑ ↓ to explore</span>
+    </div>`;
+  return shell("home", leftPanel("home", orbitLeft()), right);
+}
+
+function paintSlides() {
+  const slides = [...document.querySelectorAll(".hero-slide")];
+  if (!slides.length) return;
+  const n = slides.length;
+  const active = ((state.index % n) + n) % n;
+  slides.forEach((slide, i) => {
+    const isActive = i === active;
+    const isPrev = i === (active - 1 + n) % n;
+    const isNext = i === (active + 1) % n;
+    slide.classList.toggle("is-active", isActive);
+    slide.classList.toggle("is-prev", isPrev);
+    slide.classList.toggle("is-next", isNext);
+    slide.classList.toggle("is-hidden", !isActive && !isPrev && !isNext);
+    slide.setAttribute("aria-hidden", isActive ? "false" : "true");
+    slide.querySelectorAll(".project-overlay a").forEach((a) => {
+      a.tabIndex = isActive ? 0 : -1;
+    });
+    slide.querySelector(".project-overlay")?.setAttribute("aria-hidden", isActive ? "false" : "true");
+  });
+  document.querySelectorAll(".carousel-dot").forEach((dot, i) => {
+    const isActive = i === active;
+    dot.classList.toggle("is-active", isActive);
+    dot.setAttribute("aria-selected", String(isActive));
+    dot.tabIndex = isActive ? 0 : -1;
+  });
+}
+
+function resetAutoAdvance() {
+  window.clearTimeout(state.autoTimer);
+  state.autoTimer = null;
+  if (state.route !== "home" || reduceMotion.matches) return;
+  state.autoTimer = window.setTimeout(() => {
+    if (state.route !== "home" || document.hidden) {
+      resetAutoAdvance();
+      return;
+    }
+    goToSlide(state.index + 1, { automatic: true });
+  }, 6500);
+}
+
+function goToSlide(nextIndex, { automatic = false } = {}) {
+  if (state.route !== "home") return;
+  const n = PROJECTS.length;
+  const normalized = ((nextIndex % n) + n) % n;
+  if (normalized === state.index) return;
+  state.index = normalized;
+  paintSlides();
+  resetAutoAdvance();
+  if (state.soundOn) {
+    const p = PROJECTS[state.index];
+    playTone(automatic ? 329.63 : 392 + state.index * 26, 0.42);
+  }
+}
+
+function updateClock() {
+  if (state.route !== "home") return;
+  const clock = document.getElementById("orbitClock");
+  if (!clock) return;
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    timeZone: PROFILE.timeZone,
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hourCycle: "h23",
+  }).formatToParts(new Date());
+  const value = Object.fromEntries(parts.map((part) => [part.type, part.value]));
+  const hour = value.hour || "00";
+  const minute = value.minute || "00";
+  const second = Number(value.second || 0);
+  const key = `${hour}:${minute}:${second}`;
+  if (clock.dataset.key !== key) {
+    clock.dataset.key = key;
+    clock.innerHTML = `${hour}<span class="colon">:</span>${minute}`;
+    clock.setAttribute("aria-label", `Local time in Dubai: ${hour}:${minute}`);
+  }
+  if (state.orbitSecond !== second) {
+    state.orbitSecond = second;
+    drawOrbit(second, Number(minute));
+  }
+}
+
+function drawOrbit(second, minute) {
+  const wrap = document.getElementById("orbitWrap");
+  const canvas = document.getElementById("orbitCanvas");
+  const labels = document.getElementById("orbitLabels");
+  if (!wrap || !canvas || !labels) return;
+  const rect = wrap.getBoundingClientRect();
+  const w = rect.width;
+  const h = rect.height;
+  if (w < 10 || h < 10) return;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.width = Math.round(w * dpr);
+  canvas.height = Math.round(h * dpr);
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+
+  const cx = w * 0.5;
+  const cy = h * 0.519;
+  // One radius for both axes keeps the seconds orbit perfectly circular
+  // instead of stretching into an ellipse on taller panels.
+  const radius = Math.min(w * 0.34, h * 0.3, 218);
+  const count = Math.min(second, 59);
+  // Always reserve one 6° slot per tick (0–59). A full 360° turn is reached
+  // only at 60, rather than compressing the labels by the number shown.
+  const step = (Math.PI * 2) / 60;
+  const start = ((-90 + minute * 4.2) * Math.PI) / 180;
+  const invert = state.inverted;
+  const normalColor = invert ? "#191411" : "#f3eee8";
+  const accentColor = invert ? "#e5440a" : "#ff6a2b";
+  let labelMarkup = "";
+
+  for (let i = 0; i <= count; i += 1) {
+    const angle = start - i * step;
+    const x = cx + Math.cos(angle) * radius;
+    const y = cy + Math.sin(angle) * radius;
+    const isNow = i === count;
+    labelMarkup += `<span class="orbit-label${isNow ? " is-now" : ""}" style="left:${x.toFixed(2)}px;top:${y.toFixed(2)}px">${pad2(i)}</span>`;
+
+    // A fan of slender, gently bowed orbit lines converging near the clock.
+    const sx = cx + Math.cos(angle) * radius * 0.055;
+    const sy = cy + Math.sin(angle) * radius * 0.055 - 3;
+    const tx = x;
+    const ty = y;
+    const mx = (sx + tx) / 2;
+    const my = (sy + ty) / 2;
+    const dx = tx - sx;
+    const dy = ty - sy;
+    const length = Math.hypot(dx, dy) || 1;
+    const bend = (i % 2 === 0 ? 1 : -1) * Math.min(19, length * 0.065);
+    ctx.beginPath();
+    ctx.moveTo(sx, sy);
+    ctx.quadraticCurveTo(mx + (-dy / length) * bend, my + (dx / length) * bend, tx, ty);
+    ctx.strokeStyle = isNow ? accentColor : normalColor;
+    ctx.globalAlpha = isNow ? 0.68 : 0.125;
+    ctx.lineWidth = isNow ? 1 : 0.85;
+    ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+  labels.innerHTML = labelMarkup;
+}
+
+function setupHome() {
+  state.index = 0;
+  state.orbitSecond = -1;
+  paintSlides();
+  resetAutoAdvance();
+  updateClock();
+  state.timers.push(window.setInterval(updateClock, 250));
+
+  const carousel = document.getElementById("carousel");
+  if (carousel) {
+    carousel.addEventListener("mouseenter", () => window.clearTimeout(state.autoTimer));
+    carousel.addEventListener("mouseleave", resetAutoAdvance);
+    carousel.addEventListener("focusin", () => window.clearTimeout(state.autoTimer));
+    carousel.addEventListener("focusout", resetAutoAdvance);
+    carousel.addEventListener(
+      "wheel",
+      (event) => {
+        if (window.innerWidth <= 900) return;
+        event.preventDefault();
+        const now = performance.now();
+        if (now - state.wheelLock < 900) return;
+        if (Math.abs(event.deltaY) < 12) return;
+        state.wheelLock = now;
+        goToSlide(state.index + (event.deltaY > 0 ? 1 : -1));
+      },
+      { passive: false },
+    );
+    carousel.addEventListener("pointerdown", (event) => {
+      if (event.pointerType === "mouse") return;
+      state.touchStart = { x: event.clientX, y: event.clientY, t: performance.now() };
+    });
+    carousel.addEventListener("pointerup", (event) => {
+      if (!state.touchStart) return;
+      const dx = event.clientX - state.touchStart.x;
+      const dy = event.clientY - state.touchStart.y;
+      state.touchStart = null;
+      if (Math.abs(dy) > 36 && Math.abs(dy) > Math.abs(dx) * 1.15) {
+        goToSlide(state.index + (dy < 0 ? 1 : -1));
+      }
+    });
+  }
+}
+
+/* ── About ───────────────────────────────────────────────────────────────── */
+
+function renderAbout() {
+  const experience = [
+    { period: "2025 — Now", role: "Graphic Designer · Assistant Marketing", org: "Office Inspirations" },
+    { period: "2025 — Now", role: "Founder · Product Designer · Developer", org: "Corez.pro" },
+    { period: "2024", role: "Digital Marketing · Designer", org: "Nordic Home Healthcare" },
+    { period: "2023 — 24", role: "Graphic Designer & Web Developer", org: "Media OnClick FZ LLC" },
+  ];
+  const impact = [
+    { value: "+640%", label: "Account visibility growth at Office Inspirations" },
+    { value: "+146%", label: "Website visibility growth" },
+    { value: "35 → 68%", label: "Follower-driven engagement" },
+    { value: "100+", label: "Posts, sites and brand assets shipped" },
+  ];
+  const toolkit = ["Graphic design", "2D illustration", "Brand identity", "Mockups", "Figma", "Adobe Photoshop", "Adobe Illustrator", "Adobe Premiere Pro", "HTML5", "CSS3", "JavaScript", "PHP", "WordPress", "SEO", "Social campaigns"];
+  const right = `
+    <div class="page-scroll">
+      <div class="about-page">
+        <div class="about-heading"><h1>A bit more<br>about myself</h1></div>
+        <div class="about-row">
+          <div class="about-label">Info</div>
+          <div class="about-body">
+            <p>Hi, I'm Zayne — a graphic designer and web developer based in Dubai. I design the visual side of a brand: identities, 2D illustration, mockups and social campaigns. Then I build the websites that hold it together.</p>
+            <p>I'm currently a graphic designer at Office Inspirations and the founder of Corez.pro. My work sits where visual craft meets measurable growth: understand the audience, design for the platform the work will live on, then follow the analytics so the work earns attention.</p>
+            <figure class="about-portrait">
+              <img src="/assets/media/zayne-portrait.webp" width="900" height="1200" alt="Zayne Mundo, graphic designer and web developer, smiling with her chin resting on her hands" loading="lazy" decoding="async">
+            </figure>
+          </div>
+        </div>
+        <div class="about-row">
+          <div class="about-label">Experiences</div>
+          <div class="about-body">
+            <ol class="experience-list">
+              ${experience.map((item) => `<li class="experience-item"><span class="experience-period">${item.period}</span><span><span class="experience-role">${item.role}</span><span class="experience-org">${item.org}</span></span></li>`).join("")}
+            </ol>
+          </div>
+        </div>
+        <div class="about-row">
+          <div class="about-label">Impact</div>
+          <div class="about-body">
+            <div class="about-impact">
+              ${impact.map((item) => `<div class="impact-row"><strong>${item.value}</strong><span>${item.label}</span></div>`).join("")}
+            </div>
+          </div>
+        </div>
+        <div class="about-row">
+          <div class="about-label">Education</div>
+          <div class="about-body">
+            <p><strong style="font-weight:600;color:var(--ink-bright)">BSc (Hons) Creative Computing</strong><br>Bath Spa University · 2020 — 2023</p>
+          </div>
+        </div>
+        <div class="about-row">
+          <div class="about-label">Toolkit</div>
+          <div class="about-body">
+            <ul class="tag-list">${toolkit.map((item) => `<li>${item}</li>`).join("")}</ul>
+            <div class="about-links">
+              <a class="about-link" href="mailto:${PROFILE.email}">Email me <span aria-hidden="true">↗</span></a>
+              <a class="about-link" href="${PROFILE.linkedin}" target="_blank" rel="noreferrer">LinkedIn <span aria-hidden="true">↗</span></a>
+              <a class="about-link" href="${PROFILE.corez}" target="_blank" rel="noreferrer">Corez.pro <span aria-hidden="true">↗</span></a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>`;
+  return shell("about", leftPanel("about", curvedCopy("about-arc", "Beyond the pixels.", "Beyond the pixels — about Zayne Mundo")), right);
+}
+
+/* ── Playground ──────────────────────────────────────────────────────────── */
+
+function renderPlayground() {
+  const right = `
+    <div class="page-scroll">
+      <div class="playground-page">
+        <header class="playground-header">
+          <p class="playground-kicker">Off the clock / experiments</p>
+          <h1>Playground</h1>
+          <p class="playground-lede">Away from the brief: offcuts, alternate directions and visual notes from the studio. Some became work. Some stayed play.</p>
+        </header>
+        <div class="gallery" id="gallery">
+          ${GALLERY.map((item, i) => `
+            <button class="gallery-item" type="button" data-gallery-index="${i}" aria-label="Open image: ${escapeHtml(item.title)} — ${escapeHtml(item.caption)}">
+              <span class="gallery-frame"><img src="/assets/gallery/${item.file}" alt="${escapeHtml(item.title)} — ${escapeHtml(item.caption)}" loading="lazy" decoding="async"></span>
+              <span class="gallery-caption"><strong>${escapeHtml(item.title)}</strong><span>${escapeHtml(item.caption)}</span></span>
+            </button>`).join("")}
+        </div>
+      </div>
+    </div>`;
+  return shell("playground", leftPanel("playground", curvedCopy("play-arc", "Play in progress.", "Play in progress — Zayne Mundo playground")), right);
+}
+
+/* ── Project detail ──────────────────────────────────────────────────────── */
+
+function renderProject(project) {
+  const idx = PROJECTS.findIndex((p) => p.slug === project.slug);
+  const next = PROJECTS[(idx + 1) % PROJECTS.length];
+  const leftContent = `
+    <div class="project-left-art">
+      <span class="project-left-art__num">SELECTED WORK — ${project.n}</span>
+      <p class="project-left-art__title">${escapeHtml(project.title)}<span>.</span></p>
+      <span class="project-left-art__rule" aria-hidden="true"></span>
+      <span class="project-left-art__meta">${escapeHtml(project.category)}<br>${escapeHtml(project.year)}</span>
+    </div>`;
+  const sections = project.sections
+    .map(
+      (section, i) => `
+      <section class="project-section">
+        <h2 class="project-section__label">${pad2(i + 1)} / ${escapeHtml(section.heading)}</h2>
+        <div>
+          <h2>${escapeHtml(section.heading)}</h2>
+          ${(section.paras || []).map((p) => `<p>${escapeHtml(p)}</p>`).join("")}
+          ${section.subs ? `<div class="project-subs">${section.subs.map((sub) => `<div class="project-sub"><h3>${escapeHtml(sub.title)}</h3><p>${escapeHtml(sub.text)}</p></div>`).join("")}</div>` : ""}
+        </div>
+      </section>`,
+    )
+    .join("");
+  const right = `
+    <div class="page-scroll">
+      <article class="project-page" style="--project-accent:${project.accent}">
+        <a class="project-back" href="/">← Back to selected work</a>
+        <div class="project-meta-top">
+          <span class="accent">${project.n} / ${escapeHtml(project.category)}</span>
+          <span>${escapeHtml(project.year)}</span>
+          <span>${escapeHtml(project.client)}</span>
+        </div>
+        <h1>${escapeHtml(project.title)}</h1>
+        <p class="project-tagline">${escapeHtml(project.tagline)}</p>
+        <figure class="project-hero">
+          <img src="${project.hero}" srcset="${project.heroSm} 640w, ${project.hero} 1200w" sizes="(max-width: 900px) calc(100vw - 40px), 55vw" width="1200" height="1500" alt="${escapeHtml(project.heroAlt)}" fetchpriority="high" decoding="async">
+        </figure>
+        <p class="project-intro">${escapeHtml(project.intro)}</p>
+        <div class="project-impact">
+          ${project.impact.map((item) => `<div class="project-impact__item"><strong>${escapeHtml(item.value)}</strong><span>${escapeHtml(item.label)}</span></div>`).join("")}
+        </div>
+        <div class="project-story">${sections}</div>
+        <div class="project-details">
+          <h2 class="project-section__label">Project details</h2>
+          <dl class="project-facts">
+            ${project.facts.map((fact) => `<div class="project-fact"><dt>${escapeHtml(fact.label)}</dt><dd>${escapeHtml(fact.value)}</dd></div>`).join("")}
+            <div class="project-fact">
+              <dt>Toolkit</dt>
+              <dd><ul class="project-tools">${project.tools.map((tool) => `<li>${escapeHtml(tool)}</li>`).join("")}</ul></dd>
+            </div>
+          </dl>
+        </div>
+        <footer class="project-footer">
+          ${project.link ? `<a class="project-link" href="${escapeHtml(project.link.href)}" target="_blank" rel="noreferrer">${escapeHtml(project.link.label)} <span aria-hidden="true">↗</span></a>` : `<span></span>`}
+          <a class="project-next" href="/work/${next.slug}"><small>Next project — ${next.n}</small><strong>${escapeHtml(next.title)} →</strong></a>
+        </footer>
+      </article>
+    </div>`;
+  return shell("project", leftPanel("project", leftContent), right);
+}
+
+function renderNotFound() {
+  const right = `
+    <div class="page-scroll">
+      <div class="about-page">
+        <div class="about-heading"><h1>Lost the<br>thread.</h1></div>
+        <div class="about-row">
+          <div class="about-label">404</div>
+          <div class="about-body">
+            <p>That page isn't part of the portfolio — yet.</p>
+            <div class="about-links"><a class="about-link" href="/">Back to selected work <span aria-hidden="true">↗</span></a></div>
+          </div>
+        </div>
+      </div>
+    </div>`;
+  return shell("notfound", leftPanel("notfound", curvedCopy("lost-arc", "Wrong turn.", "Wrong turn — page not found")), right);
+}
+
+/* ── Routing and lifecycle ───────────────────────────────────────────────── */
+
+function clearRouteTimers() {
+  window.clearInterval(state.autoTimer);
+  state.autoTimer = null;
+  state.timers.forEach((timer) => {
+    window.clearInterval(timer);
+    window.clearTimeout(timer);
+  });
+  state.timers = [];
+}
+
+function setMeta(title, description) {
+  document.title = title;
+  const meta = document.querySelector('meta[name="description"]');
+  if (meta && description) meta.setAttribute("content", description);
+}
+
+function resolveRoute(pathname) {
+  let path = pathname || "/";
+  if (path.length > 1) path = path.replace(/\/+$/, "");
+  if (path === "/" || path === "/index.html") return { kind: "home" };
+  if (path === "/about") return { kind: "about" };
+  if (path === "/playground") return { kind: "playground" };
+  const match = path.match(/^\/work\/([^/]+)$/);
+  if (match) {
+    const project = projectBySlug(decodeURIComponent(match[1]));
+    if (project) return { kind: "project", project };
+  }
+  return { kind: "notfound" };
+}
+
+function renderRoute({ focus = false } = {}) {
+  closeLightbox(false);
+  clearRouteTimers();
+  const resolved = resolveRoute(window.location.pathname);
+  state.route = resolved.kind;
+  state.slug = resolved.project?.slug || null;
+  state.index = 0;
+  document.body.classList.remove("route-home", "route-about", "route-playground", "route-project", "route-notfound");
+  document.body.classList.add(`route-${state.route}`);
+
+  if (state.route === "home") {
+    app.innerHTML = renderHome();
+    setMeta("Zayne Mundo — Graphic Designer & Web Developer", PROFILE.intro);
+    setupHome();
+  } else if (state.route === "about") {
+    app.innerHTML = renderAbout();
+    setMeta("About — Zayne Mundo", "A bit more about Zayne Mundo: designer, developer and founder of Corez.pro, based in Dubai.");
+  } else if (state.route === "playground") {
+    app.innerHTML = renderPlayground();
+    setMeta("Playground — Zayne Mundo", "Offcuts, alternate directions and visual notes from Zayne Mundo's studio.");
+  } else if (state.route === "project") {
+    app.innerHTML = renderProject(resolved.project);
+    setMeta(`${resolved.project.title} — Zayne Mundo`, resolved.project.intro);
+  } else {
+    app.innerHTML = renderNotFound();
+    setMeta("Page not found — Zayne Mundo", "That page is not part of the portfolio.");
+  }
+  syncControls();
+  if (focus && !reduceMotion.matches) {
+    requestAnimationFrame(() => {
+      const main = document.getElementById("main");
+      if (main) main.focus({ preventScroll: true });
+    });
+  }
+}
+
+function navigate(href, { replace = false } = {}) {
+  const url = new URL(href, window.location.origin);
+  if (url.origin !== window.location.origin) {
+    window.location.href = url.href;
+    return;
+  }
+  if (url.pathname === window.location.pathname && url.hash) {
+    window.location.hash = url.hash;
+    return;
+  }
+  if (replace) window.history.replaceState({}, "", url.pathname + url.search + url.hash);
+  else window.history.pushState({}, "", url.pathname + url.search + url.hash);
+  state.didNavigate = true;
+  renderRoute({ focus: true });
+}
+
+/* ── Appearance, sound, lightbox, cursor ─────────────────────────────────── */
+
+function syncControls() {
+  document.querySelectorAll("[data-invert]").forEach((el) => {
+    el.setAttribute("aria-pressed", String(state.inverted));
+    if (el.classList.contains("dock-button")) el.setAttribute("aria-label", state.inverted ? "Use dark colors" : "Invert color");
+  });
+  document.querySelectorAll("[data-sound]").forEach((el) => {
+    el.setAttribute("aria-pressed", String(state.soundOn));
+    if (el.classList.contains("dock-button")) el.setAttribute("aria-label", state.soundOn ? "Turn ambient sound off" : "Turn ambient sound on");
+  });
+}
+
+function toggleInvert() {
+  state.inverted = !state.inverted;
+  if (state.inverted) root.dataset.invert = "on";
+  else delete root.dataset.invert;
+  try {
+    window.localStorage.setItem("zm-invert", state.inverted ? "on" : "off");
+  } catch (error) {}
+  syncControls();
+  if (state.route === "home") {
+    const clock = document.getElementById("orbitClock");
+    const second = state.orbitSecond < 0 ? 0 : state.orbitSecond;
+    const minute = Number((clock?.dataset.key || "00:00:00").split(":")[1] || 0);
+    drawOrbit(second, minute);
+  }
+}
+
+function ensureAudio() {
+  if (state.audio) return state.audio;
+  const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+  if (!AudioContextClass) return null;
+  try {
+    const ctx = new AudioContextClass();
+    const master = ctx.createGain();
+    master.gain.value = 0;
+    master.connect(ctx.destination);
+    const filter = ctx.createBiquadFilter();
+    filter.type = "lowpass";
+    filter.frequency.value = 520;
+    filter.Q.value = 0.45;
+    filter.connect(master);
+    const voices = [
+      { freq: 110, type: "sine", gain: 0.46 },
+      { freq: 164.81, type: "sine", gain: 0.24 },
+      { freq: 220.4, type: "triangle", gain: 0.08 },
+      { freq: 329.63, type: "sine", gain: 0.04 },
+    ];
+    const nodes = voices.map((voice) => {
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = voice.type;
+      osc.frequency.value = voice.freq;
+      g.gain.value = voice.gain;
+      osc.connect(g);
+      g.connect(filter);
+      osc.start();
+      return osc;
+    });
+    state.audio = { ctx, master, nodes };
+    return state.audio;
+  } catch (error) {
+    return null;
+  }
+}
+
+function playTone(frequency = 440, duration = 0.45) {
+  if (!state.soundOn || !state.audio) return;
+  const { ctx, master } = state.audio;
+  if (ctx.state !== "running") return;
+  try {
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = "sine";
+    osc.frequency.value = frequency;
+    gain.gain.setValueAtTime(0.0001, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.055, ctx.currentTime + 0.018);
+    gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + duration);
+    osc.connect(gain);
+    gain.connect(master);
+    osc.start();
+    osc.stop(ctx.currentTime + duration + 0.04);
+  } catch (error) {}
+}
+
+function toggleSound() {
+  if (!state.soundOn) {
+    const audio = ensureAudio();
+    if (!audio) return;
+    state.soundOn = true;
+    audio.ctx.resume().catch(() => {});
+    const now = audio.ctx.currentTime;
+    audio.master.gain.cancelScheduledValues(now);
+    audio.master.gain.setValueAtTime(Math.max(0.0001, audio.master.gain.value), now);
+    audio.master.gain.linearRampToValueAtTime(0.021, now + 0.4);
+    playTone(523.25, 0.75);
+  } else {
+    state.soundOn = false;
+    if (state.audio) {
+      const now = state.audio.ctx.currentTime;
+      state.audio.master.gain.cancelScheduledValues(now);
+      state.audio.master.gain.setValueAtTime(Math.max(0.0001, state.audio.master.gain.value), now);
+      state.audio.master.gain.linearRampToValueAtTime(0, now + 0.3);
+      window.setTimeout(() => {
+        if (!state.soundOn && state.audio) state.audio.ctx.suspend().catch(() => {});
+      }, 420);
+    }
+  }
+  syncControls();
+}
+
+function openLightbox(index) {
+  const lightbox = document.getElementById("lightbox");
+  const item = GALLERY[index];
+  if (!lightbox || !item) return;
+  state.lastFocused = document.activeElement;
+  const image = document.getElementById("lightboxImage");
+  image.src = `/assets/gallery/${item.file}`;
+  image.alt = `${item.title} — ${item.caption}`;
+  document.getElementById("lightboxTitle").textContent = item.title;
+  document.getElementById("lightboxCaption").textContent = item.caption;
+  lightbox.hidden = false;
+  document.body.classList.add("lightbox-open");
+  lightbox.querySelector("[data-lightbox-close]")?.focus({ preventScroll: true });
+}
+
+function closeLightbox(restoreFocus = true) {
+  const lightbox = document.getElementById("lightbox");
+  if (!lightbox || lightbox.hidden) return;
+  lightbox.hidden = true;
+  document.body.classList.remove("lightbox-open");
+  const image = document.getElementById("lightboxImage");
+  if (image) {
+    image.removeAttribute("src");
+    image.alt = "";
+  }
+  if (restoreFocus && state.lastFocused && state.lastFocused.isConnected) state.lastFocused.focus({ preventScroll: true });
+  state.lastFocused = null;
+}
+
+function initCursor() {
+  const dot = document.getElementById("cursorDot");
+  if (!dot) return;
+  window.addEventListener(
+    "pointermove",
+    (event) => {
+      if (event.pointerType !== "mouse") return;
+      state.pointer.tx = event.clientX;
+      state.pointer.ty = event.clientY;
+      if (!state.cursorSeen) {
+        state.pointer.x = event.clientX;
+        state.pointer.y = event.clientY;
+        state.cursorSeen = true;
+      }
+      dot.classList.add("is-visible");
+      const interactive = event.target.closest?.("a, button, [role='button']");
+      dot.classList.toggle("is-link", Boolean(interactive));
+    },
+    { passive: true },
+  );
+  document.addEventListener("mouseleave", () => dot.classList.remove("is-visible"));
+  const loop = () => {
+    state.pointer.x += (state.pointer.tx - state.pointer.x) * 0.18;
+    state.pointer.y += (state.pointer.ty - state.pointer.y) * 0.18;
+    dot.style.transform = `translate3d(${state.pointer.x - 3.5}px, ${state.pointer.y - 3.5}px, 0)`;
+    requestAnimationFrame(loop);
+  };
+  requestAnimationFrame(loop);
+}
+
+function bindGlobalEvents() {
+  document.addEventListener("click", (event) => {
+    const close = event.target.closest?.("[data-lightbox-close]");
+    if (close) {
+      closeLightbox();
+      return;
+    }
+    if (event.target.id === "lightbox") {
+      closeLightbox();
+      return;
+    }
+    const galleryItem = event.target.closest?.("[data-gallery-index]");
+    if (galleryItem) {
+      openLightbox(Number(galleryItem.dataset.galleryIndex));
+      return;
+    }
+    const invert = event.target.closest?.("[data-invert]");
+    if (invert) {
+      toggleInvert();
+      return;
+    }
+    const sound = event.target.closest?.("[data-sound]");
+    if (sound) {
+      toggleSound();
+      return;
+    }
+    const dot = event.target.closest?.("[data-slide-to]");
+    if (dot) {
+      goToSlide(Number(dot.dataset.slideTo));
+      return;
+    }
+    const link = event.target.closest?.("a[href]");
+    if (!link) return;
+    const href = link.getAttribute("href");
+    if (!href) return;
+    if (href.startsWith("/") && !href.startsWith("//")) {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || link.target === "_blank") return;
+      event.preventDefault();
+      navigate(href);
+    }
+  });
+
+  document.addEventListener("keydown", (event) => {
+    const lightbox = document.getElementById("lightbox");
+    if (lightbox && !lightbox.hidden) {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        closeLightbox();
+      }
+      if (event.key === "Tab") {
+        event.preventDefault();
+        lightbox.querySelector("[data-lightbox-close]")?.focus();
+      }
+      return;
+    }
+    if (state.route !== "home") return;
+    const tag = event.target?.tagName;
+    if (tag === "INPUT" || tag === "TEXTAREA" || event.isComposing) return;
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    if (event.key === "ArrowDown" || event.key === "ArrowRight" || event.key === "PageDown") {
+      event.preventDefault();
+      goToSlide(state.index + 1);
+    } else if (event.key === "ArrowUp" || event.key === "ArrowLeft" || event.key === "PageUp") {
+      event.preventDefault();
+      goToSlide(state.index - 1);
+    }
+  });
+
+  window.addEventListener("popstate", () => {
+    state.didNavigate = true;
+    renderRoute({ focus: true });
+  });
+
+  let resizeTimer = null;
+  window.addEventListener("resize", () => {
+    window.clearTimeout(resizeTimer);
+    resizeTimer = window.setTimeout(() => {
+      if (state.route === "home") {
+        const clock = document.getElementById("orbitClock");
+        const second = state.orbitSecond < 0 ? 0 : state.orbitSecond;
+        const minute = Number((clock?.dataset.key || "00:00:00").split(":")[1] || 0);
+        drawOrbit(second, minute);
+      }
+    }, 110);
+  });
+
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden && state.route === "home") updateClock();
+  });
+
+  reduceMotion.addEventListener?.("change", () => {
+    if (state.route === "home") resetAutoAdvance();
+  });
+}
+
+/* ── Boot ────────────────────────────────────────────────────────────────── */
+
+function finishLoader() {
+  const loader = document.getElementById("loader");
+  document.body.classList.remove("is-loading");
+  if (!loader) return;
+  loader.classList.add("is-done");
+  window.setTimeout(() => loader.remove(), 650);
+}
+
+function boot() {
+  document.documentElement.style.removeProperty("--loader-pending");
+  renderRoute({ focus: false });
+  bindGlobalEvents();
+  initCursor();
+
+  const start = performance.now();
+  const minimum = reduceMotion.matches ? 0 : 620;
+  const reveal = () => {
+    const wait = Math.max(0, minimum - (performance.now() - start));
+    window.setTimeout(() => {
+      const fonts = document.fonts?.ready || Promise.resolve();
+      Promise.race([fonts, new Promise((resolve) => window.setTimeout(resolve, 520))]).then(finishLoader);
+    }, wait);
+  };
+  if (document.readyState === "complete") reveal();
+  else window.addEventListener("load", reveal, { once: true });
+  window.setTimeout(() => {
+    if (!document.body.classList.contains("is-loading")) return;
+    finishLoader();
+  }, 1800);
+}
+
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot, { once: true });
+else boot();
