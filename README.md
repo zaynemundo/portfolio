@@ -6,10 +6,10 @@ I'm a graphic designer and web developer in the UAE. I design brand visuals, 2D 
 
 ## The public site
 
-- **Homepage:** a scroll-driven video hero that moves through three scenes, then Selected Work, an About story with a sticky portrait, Insights and a contact form.
-- **Work** (`/work`): case studies written as stories, covering the problem, the work, a before/after table and measured results.
+- **Folio** (`/`, `/about`, `/playground`, `/work/*`): a light/dark split-screen portfolio in `public/folio.html`, recreating the presentation language of [quynh.moe](https://quynh.moe/) with Zayne's own name, projects, copy, portrait and imagery. It has a live Dubai orbit clock, a full-bleed project reel driven by wheel/keyboard/swipe, an About page with a working CV and links, a 17-image Playground with lightbox, and case studies for Zayne's projects. The theme follows local day/night hours (manual invert lasts until the next 06:00 / 18:00 boundary).
+- **Legacy work views** (`/projects`, `/projects/:slug`): the original Next case-study pages, still available with their story sections, galleries and 360° vehicle viewers.
 - **Insights** (`/insights`): articles on design, front-end development and running projects.
-- **Built for speed and access:** 99–100 on PageSpeed for mobile and desktop, and 100 for accessibility. Pictures are served as small WebP/AVIF copies and load only as they come near the screen, and the motion respects reduced-motion settings.
+- **Built for speed and access:** pictures are served as small WebP copies and load only as they come near the screen; the folio and admin layouts are responsive from 320 px, keyboard operable, and respect reduced-motion settings.
 
 ## The admin
 

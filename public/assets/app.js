@@ -115,10 +115,10 @@ function curvedCopy(id, text, kicker) {
     </svg>`;
 }
 
-function leftPanel(route, content, label = PROFILE.location.toUpperCase()) {
+function leftPanel(route, content, label = PROFILE.location.toUpperCase(), extraStyle = "") {
   return `
-    <aside class="panel panel-left panel-left--${route}" aria-label="Studio details and appearance">
-      <p class="left-location">${label}</p>
+    <aside class="panel panel-left panel-left--${route}"${extraStyle ? ` style="${extraStyle}"` : ""} aria-label="Studio details and appearance">
+      ${label ? `<p class="left-location">${label}</p>` : ""}
       ${content}
       ${leftControls()}
     </aside>`;
@@ -143,7 +143,7 @@ function heroSlide(project, index) {
   const prev = PROJECTS[(index - 1 + n) % n];
   const next = PROJECTS[(index + 1) % n];
   const dim = { "nordic-home-healthcare": "0.55", "jr-design": "0.6" }[project.slug] || "0.67";
-  const dimMobile = { "nordic-home-healthcare": "0.69", "jr-design": "0.73" }[project.slug] || "0.84";
+  const dimMobile = { "nordic-home-healthcare": "0.6", "jr-design": "0.64" }[project.slug] || "0.72";
   return `
     <article class="hero-slide" data-slide="${index}" data-slug="${project.slug}" style="--project-accent:${project.accent};--hero-dim:${dim};--hero-dim-mobile:${dimMobile}" aria-roledescription="slide" aria-label="${index + 1} of ${n}: ${escapeHtml(project.title)}" aria-hidden="true">
       <a class="hero-media" href="/work/${project.slug}" tabindex="-1" aria-label="View ${escapeHtml(project.title)} case study">
@@ -169,13 +169,11 @@ function heroSlide(project, index) {
 
 function renderHome() {
   const right = `
+    <h1 class="sr-only">Zayne Mundo — selected work</h1>
     <div class="carousel" id="carousel" aria-live="off">
       ${PROJECTS.map(heroSlide).join("")}
       <div class="grain" aria-hidden="true"></div>
-      <div class="carousel-dots" role="tablist" aria-label="Choose a project">
-        ${PROJECTS.map((p, i) => `<button class="carousel-dot" type="button" role="tab" data-slide-to="${i}" aria-label="Show ${escapeHtml(p.title)}" aria-selected="${i === 0}"></button>`).join("")}
-      </div>
-      <span class="carousel-hint" aria-hidden="true">↑ ↓ to explore</span>
+      <span class="carousel-see" aria-hidden="true"><i></i>See details</span>
     </div>`;
   return shell("home", leftPanel("home", orbitLeft()), right);
 }
@@ -199,25 +197,11 @@ function paintSlides() {
     });
     slide.querySelector(".project-overlay")?.setAttribute("aria-hidden", isActive ? "false" : "true");
   });
-  document.querySelectorAll(".carousel-dot").forEach((dot, i) => {
-    const isActive = i === active;
-    dot.classList.toggle("is-active", isActive);
-    dot.setAttribute("aria-selected", String(isActive));
-    dot.tabIndex = isActive ? 0 : -1;
-  });
 }
 
 function resetAutoAdvance() {
   window.clearTimeout(state.autoTimer);
   state.autoTimer = null;
-  if (state.route !== "home" || reduceMotion.matches) return;
-  state.autoTimer = window.setTimeout(() => {
-    if (state.route !== "home" || document.hidden) {
-      resetAutoAdvance();
-      return;
-    }
-    goToSlide(state.index + 1, { automatic: true });
-  }, 6500);
 }
 
 function goToSlide(nextIndex, { automatic = false } = {}) {
@@ -751,30 +735,41 @@ function renderAbout() {
         </div>
       </div>
     </div>`;
-  return shell("about", leftPanel("about", curvedCopy("about-arc", "Beyond the pixels.", "Beyond the pixels — about Zayne Mundo")), right);
+  return shell("about", leftPanel("about", curvedCopy("about-arc", "Beyond the pixels.", "Beyond the pixels — about Zayne Mundo"), null), right);
 }
 
 /* ── Playground ──────────────────────────────────────────────────────────── */
 
+const PLAYGROUND_COPY = "Away from the brief: offcuts, alternate directions and visual notes from the studio. Some became work. Some stayed play.";
+const PLAYGROUND_FEATURED = new Set([6, 13]);
+
+function playgroundIntro(extraClass, titleTag = "h1") {
+  const count = String(GALLERY.length).padStart(2, "0");
+  return `
+    <div class="playground-intro ${extraClass}">
+      <${titleTag} class="playground-title">Playground</${titleTag}>
+      <p class="playground-lede">${PLAYGROUND_COPY}</p>
+      <p class="playground-count" aria-label="${GALLERY.length} experiments">${count}</p>
+    </div>`;
+}
+
 function renderPlayground() {
+  const tiles = GALLERY.map((item, i) => {
+    const feature = PLAYGROUND_FEATURED.has(i) ? " gallery-item--feature" : "";
+    return `
+      <button class="gallery-item${feature}" type="button" data-gallery-index="${i}" aria-label="Open image: ${escapeHtml(item.title)} — ${escapeHtml(item.caption)}">
+        <span class="gallery-frame"><img src="/assets/gallery/${item.file}" alt="${escapeHtml(item.title)} — ${escapeHtml(item.caption)}" loading="lazy" decoding="async"></span>
+        <span class="gallery-caption"><strong>${escapeHtml(item.title)}</strong><span>${escapeHtml(item.caption)}</span></span>
+      </button>`;
+  }).join("");
   const right = `
     <div class="page-scroll">
       <div class="playground-page">
-        <header class="playground-header">
-          <p class="playground-kicker">Off the clock / experiments</p>
-          <h1>Playground</h1>
-          <p class="playground-lede">Away from the brief: offcuts, alternate directions and visual notes from the studio. Some became work. Some stayed play.</p>
-        </header>
-        <div class="gallery" id="gallery">
-          ${GALLERY.map((item, i) => `
-            <button class="gallery-item" type="button" data-gallery-index="${i}" aria-label="Open image: ${escapeHtml(item.title)} — ${escapeHtml(item.caption)}">
-              <span class="gallery-frame"><img src="/assets/gallery/${item.file}" alt="${escapeHtml(item.title)} — ${escapeHtml(item.caption)}" loading="lazy" decoding="async"></span>
-              <span class="gallery-caption"><strong>${escapeHtml(item.title)}</strong><span>${escapeHtml(item.caption)}</span></span>
-            </button>`).join("")}
-        </div>
+        ${playgroundIntro("playground-intro--mobile", "p")}
+        <div class="gallery" id="gallery" aria-label="Studio experiments">${tiles}</div>
       </div>
     </div>`;
-  return shell("playground", leftPanel("playground", curvedCopy("play-arc", "Play in progress.", "Play in progress — Zayne Mundo playground")), right);
+  return shell("playground", leftPanel("playground", playgroundIntro("playground-intro--desktop"), null), right);
 }
 
 /* ── Project detail ──────────────────────────────────────────────────────── */
@@ -784,10 +779,30 @@ function renderProject(project) {
   const next = PROJECTS[(idx + 1) % PROJECTS.length];
   const leftContent = `
     <div class="project-left-art">
-      <span class="project-left-art__num">SELECTED WORK — ${project.n}</span>
-      <p class="project-left-art__title">${escapeHtml(project.title)}<span>.</span></p>
-      <span class="project-left-art__rule" aria-hidden="true"></span>
-      <span class="project-left-art__meta">${escapeHtml(project.category)}<br>${escapeHtml(project.year)}</span>
+      <h1 class="pl-project-title">${escapeHtml(project.title)}</h1>
+      <div class="pl-project-details">
+        <div class="pl-project-row is-description">
+          <span class="pl-project-label">Info</span>
+          <p>${escapeHtml(project.tagline)}</p>
+        </div>
+        <div class="project-info-divider" aria-hidden="true"></div>
+        <div class="pl-project-row">
+          <span class="pl-project-label">Year</span>
+          <p>${escapeHtml(project.year)}</p>
+        </div>
+        <div class="pl-project-row">
+          <span class="pl-project-label">Category</span>
+          <p>${escapeHtml(project.category)}</p>
+        </div>
+        <div class="pl-project-row">
+          <span class="pl-project-label">Client</span>
+          <p>${escapeHtml(project.client)}</p>
+        </div>
+        <div class="pl-project-row">
+          <span class="pl-project-label">Role</span>
+          <p>${escapeHtml(project.role)}</p>
+        </div>
+      </div>
     </div>`;
   const sections = project.sections
     .map(
@@ -805,39 +820,44 @@ function renderProject(project) {
   const right = `
     <div class="page-scroll">
       <article class="project-page" style="--project-accent:${project.accent}">
-        <a class="project-back" href="/">← Back to selected work</a>
-        <div class="project-meta-top">
-          <span class="accent">${project.n} / ${escapeHtml(project.category)}</span>
-          <span>${escapeHtml(project.year)}</span>
-          <span>${escapeHtml(project.client)}</span>
-        </div>
-        <h1>${escapeHtml(project.title)}</h1>
-        <p class="project-tagline">${escapeHtml(project.tagline)}</p>
-        <figure class="project-hero">
-          <img src="${project.hero}" srcset="${project.heroSm} 640w, ${project.hero} 1200w" sizes="(max-width: 900px) calc(100vw - 40px), 55vw" width="1200" height="1500" alt="${escapeHtml(project.heroAlt)}" fetchpriority="high" decoding="async">
+        <figure class="project-hero-full">
+          <img src="${project.hero}" srcset="${project.heroSm} 640w, ${project.hero} 1200w" sizes="(max-width: 900px) 100vw, 58vw" width="1200" height="1500" alt="${escapeHtml(project.heroAlt)}" fetchpriority="high" decoding="async">
         </figure>
-        <p class="project-intro">${escapeHtml(project.intro)}</p>
-        <div class="project-impact">
-          ${project.impact.map((item) => `<div class="project-impact__item"><strong>${escapeHtml(item.value)}</strong><span>${escapeHtml(item.label)}</span></div>`).join("")}
+        <header class="project-mobile-head">
+          <a class="project-back" href="/">← Back to selected work</a>
+          <div class="project-meta-top">
+            <span class="accent">${project.n} / ${escapeHtml(project.category)}</span>
+            <span>${escapeHtml(project.year)}</span>
+            <span>${escapeHtml(project.client)}</span>
+          </div>
+          <h1>${escapeHtml(project.title)}</h1>
+          <p class="project-tagline">${escapeHtml(project.tagline)}</p>
+        </header>
+        <div class="project-body">
+          <p class="project-intro">${escapeHtml(project.intro)}</p>
+          <div class="project-impact">
+            ${project.impact.map((item) => `<div class="project-impact__item"><strong>${escapeHtml(item.value)}</strong><span>${escapeHtml(item.label)}</span></div>`).join("")}
+          </div>
+          <div class="project-story">${sections}</div>
+          <div class="project-details">
+            <h2 class="project-section__label">Project details</h2>
+            <dl class="project-facts">
+              ${project.facts.map((fact) => `<div class="project-fact"><dt>${escapeHtml(fact.label)}</dt><dd>${escapeHtml(fact.value)}</dd></div>`).join("")}
+              <div class="project-fact">
+                <dt>Toolkit</dt>
+                <dd><ul class="project-tools">${project.tools.map((tool) => `<li>${escapeHtml(tool)}</li>`).join("")}</ul></dd>
+              </div>
+            </dl>
+          </div>
+          <footer class="project-footer">
+            ${project.link ? `<a class="project-link" href="${escapeHtml(project.link.href)}" target="_blank" rel="noreferrer">${escapeHtml(project.link.label)} <span aria-hidden="true">↗</span></a>` : `<span></span>`}
+            <a class="project-next" href="/work/${next.slug}"><small>Next project — ${next.n}</small><strong>${escapeHtml(next.title)} →</strong></a>
+          </footer>
         </div>
-        <div class="project-story">${sections}</div>
-        <div class="project-details">
-          <h2 class="project-section__label">Project details</h2>
-          <dl class="project-facts">
-            ${project.facts.map((fact) => `<div class="project-fact"><dt>${escapeHtml(fact.label)}</dt><dd>${escapeHtml(fact.value)}</dd></div>`).join("")}
-            <div class="project-fact">
-              <dt>Toolkit</dt>
-              <dd><ul class="project-tools">${project.tools.map((tool) => `<li>${escapeHtml(tool)}</li>`).join("")}</ul></dd>
-            </div>
-          </dl>
-        </div>
-        <footer class="project-footer">
-          ${project.link ? `<a class="project-link" href="${escapeHtml(project.link.href)}" target="_blank" rel="noreferrer">${escapeHtml(project.link.label)} <span aria-hidden="true">↗</span></a>` : `<span></span>`}
-          <a class="project-next" href="/work/${next.slug}"><small>Next project — ${next.n}</small><strong>${escapeHtml(next.title)} →</strong></a>
-        </footer>
       </article>
-    </div>`;
-  return shell("project", leftPanel("project", leftContent), right);
+    </div>
+    <a class="project-close" href="/" aria-label="Back to selected work"><span aria-hidden="true">×</span></a>`;
+  return shell("project", leftPanel("project", leftContent, null, `--project-accent:${project.accent}`), right);
 }
 
 function renderNotFound() {
@@ -976,16 +996,93 @@ function syncControls() {
   });
 }
 
+/* The reference folio is light during local daytime and dark at night. A
+   manual invert lasts until the next 06:00 / 18:00 boundary, then the page
+   returns to the time-of-day theme. */
+function prefersLightTheme(now = new Date()) {
+  const hour = now.getHours();
+  return hour >= 6 && hour < 18;
+}
+
+function nextThemeBoundary(now = new Date()) {
+  const boundary = new Date(now);
+  boundary.setMinutes(0, 0, 0);
+  const hour = now.getHours();
+  if (hour < 6) boundary.setHours(6);
+  else if (hour < 18) boundary.setHours(18);
+  else {
+    boundary.setDate(boundary.getDate() + 1);
+    boundary.setHours(6);
+  }
+  return boundary.getTime();
+}
+
+function syncThemeColor() {
+  const themeColor = document.querySelector('meta[name="theme-color"]');
+  if (themeColor) themeColor.setAttribute("content", state.inverted ? "#e6e1df" : "#201f1e");
+}
+
+function applyTheme(light) {
+  if (state.inverted === light) return;
+  state.inverted = light;
+  if (light) root.dataset.invert = "on";
+  else delete root.dataset.invert;
+  syncThemeColor();
+  syncControls();
+}
+
+let themeClock = 0;
+
+function refreshAutomaticTheme() {
+  let choice = null;
+  let until = 0;
+  try {
+    choice = localStorage.getItem("zm-invert");
+    until = Number(localStorage.getItem("zm-invert-until") || 0);
+  } catch (error) {}
+  if ((choice === "on" || choice === "off") && Date.now() < until) return;
+  if (choice !== null) {
+    try {
+      localStorage.removeItem("zm-invert");
+      localStorage.removeItem("zm-invert-until");
+    } catch (error) {}
+  }
+  applyTheme(prefersLightTheme());
+}
+
+function startThemeClock() {
+  window.clearTimeout(themeClock);
+  let until = 0;
+  try {
+    const choice = localStorage.getItem("zm-invert");
+    const savedUntil = Number(localStorage.getItem("zm-invert-until") || 0);
+    if ((choice === "on" || choice === "off") && Date.now() < savedUntil) until = savedUntil;
+  } catch (error) {}
+  const target = until || nextThemeBoundary();
+  const wait = Math.min(Math.max(1000, target - Date.now() + 60), 2147483647);
+  themeClock = window.setTimeout(() => {
+    refreshAutomaticTheme();
+    startThemeClock();
+  }, wait);
+}
+
 function toggleInvert() {
   state.inverted = !state.inverted;
   if (state.inverted) root.dataset.invert = "on";
   else delete root.dataset.invert;
-  const themeColor = document.querySelector('meta[name="theme-color"]');
-  if (themeColor) themeColor.setAttribute("content", state.inverted ? "#e6e1df" : "#201f1e");
+  syncThemeColor();
+  const followsClock = state.inverted === prefersLightTheme();
   try {
-    window.localStorage.setItem("zm-invert", state.inverted ? "on" : "off");
+    if (followsClock) {
+      window.localStorage.removeItem("zm-invert");
+      window.localStorage.removeItem("zm-invert-until");
+    } else {
+      window.localStorage.setItem("zm-invert", state.inverted ? "on" : "off");
+      window.localStorage.setItem("zm-invert-until", String(nextThemeBoundary()));
+    }
   } catch (error) {}
   syncControls();
+  startThemeClock();
 }
 
 function ensureAudio() {
@@ -1227,6 +1324,9 @@ function boot() {
   renderRoute({ focus: false });
   bindGlobalEvents();
   initCursor();
+  state.inverted = root.dataset.invert === "on";
+  syncThemeColor();
+  startThemeClock();
 
   const start = performance.now();
   const minimum = reduceMotion.matches ? 0 : 620;

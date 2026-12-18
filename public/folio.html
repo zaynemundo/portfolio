@@ -29,9 +29,17 @@
     <script>
       (function () {
         try {
-          if (window.localStorage.getItem("zm-invert") === "off") {
-            document.documentElement.removeAttribute("data-invert");
+          var root = document.documentElement;
+          var choice = localStorage.getItem("zm-invert");
+          var until = Number(localStorage.getItem("zm-invert-until") || 0);
+          var hour = new Date().getHours();
+          // Like the reference folio, follow local daytime (06:00–18:00) by
+          // default. A manual choice lasts until the next theme boundary.
+          var isLight = hour >= 6 && hour < 18;
+          if ((choice === "on" || choice === "off") && Date.now() < until) {
+            isLight = choice === "on";
           }
+          if (!isLight) root.removeAttribute("data-invert");
         } catch (e) {}
       })();
     </script>
