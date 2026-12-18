@@ -728,7 +728,10 @@ function renderAbout() {
             <ul class="tag-list">${toolkit.map((item) => `<li>${item}</li>`).join("")}</ul>
             <div class="about-links">
               <a class="about-link" href="mailto:${PROFILE.email}">Email me <span aria-hidden="true">↗</span></a>
+              <a class="about-link" href="tel:+971508059968">Call +971 50 805 9968 <span aria-hidden="true">↗</span></a>
               <a class="about-link" href="${PROFILE.linkedin}" target="_blank" rel="noreferrer">LinkedIn <span aria-hidden="true">↗</span></a>
+              <a class="about-link" href="/docs/zayne-mundo-cv.pdf" download>Download CV <span aria-hidden="true">↗</span></a>
+              <a class="about-link" href="/insights" data-native>Writing <span aria-hidden="true">↗</span></a>
               <a class="about-link" href="${PROFILE.corez}" target="_blank" rel="noreferrer">Corez.pro <span aria-hidden="true">↗</span></a>
             </div>
           </div>
@@ -1263,7 +1266,10 @@ function bindGlobalEvents() {
     const href = link.getAttribute("href");
     if (!href) return;
     if (href.startsWith("/") && !href.startsWith("//")) {
-      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || link.target === "_blank") return;
+      if (
+        event.metaKey || event.ctrlKey || event.shiftKey || event.altKey ||
+        link.target === "_blank" || link.hasAttribute("download") || link.hasAttribute("data-native")
+      ) return;
       event.preventDefault();
       navigate(href);
     }

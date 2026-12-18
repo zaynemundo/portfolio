@@ -62,7 +62,14 @@ prisma/         the database schema
 
 ## Deploying
 
-Every push to `master` deploys to production on Vercel.
+Production runs on the Cloudflare Worker **portfolio** at [zaynemundo.com](https://zaynemundo.com). Build and deploy from the repository root:
+
+```bash
+npm run build:vinext
+npx wrangler@4.176.0 deploy --config dist/server/wrangler.json
+```
+
+The Worker serves the Next/Vinext app and the static folio from the same deployment. The build output in `dist/` is generated; do not edit it by hand.
 
 ---
 
