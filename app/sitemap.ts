@@ -19,6 +19,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     // The homepage shows Selected Work and the latest writing, so it changes when they do.
     { url: siteUrl,                lastModified: latest([...projectDates, ...postDates]), changeFrequency: "monthly", priority: 1 },
     { url: `${siteUrl}/work`,      lastModified: latest(projectDates),                    changeFrequency: "monthly", priority: 0.9 },
+    { url: `${siteUrl}/about`,     lastModified: latest([...projectDates, ...postDates]), changeFrequency: "monthly", priority: 0.7 },
+    { url: `${siteUrl}/playground`, lastModified: latest(projectDates),                   changeFrequency: "monthly", priority: 0.6 },
     { url: `${siteUrl}/insights`,  lastModified: latest(postDates),                       changeFrequency: "weekly",  priority: 0.8 },
   ];
 

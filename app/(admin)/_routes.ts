@@ -18,7 +18,8 @@ export const routes = {
    *  (formerly Homepage's About tab + a separate CV page) — merged
    *  2026-09-30 since all of it feeds the same public "About" section and
    *  living across three separate pages felt disconnected. */
-  about: "/about",
+  /** The admin's About editor. Kept off /about so the public folio can own it. */
+  about: "/profile",
   workPage: "/work-settings",
   blogPage: "/insights-settings",
   inquiries: {

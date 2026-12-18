@@ -56,7 +56,7 @@ export const config = {
     "/dashboard/:path*",
     "/website/:path*",
     "/account/:path*",
-    "/about/:path*",
+    "/profile/:path*",
     "/work-settings/:path*",
     "/insights-settings/:path*",
     "/inquiries/:path*",

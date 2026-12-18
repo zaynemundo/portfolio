@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-invert="on">
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <meta name="theme-color" content="#070707">
-    <meta name="color-scheme" content="dark light">
+    <meta name="theme-color" content="#e6e1df">
+    <meta name="color-scheme" content="only light">
     <title>Zayne Mundo — Graphic Designer &amp; Web Developer</title>
     <meta name="description" content="Zayne Mundo is a graphic designer and web developer in Dubai, building brand systems, 2D illustration, mockups and websites that get noticed and remembered.">
     <meta name="author" content="Zayne Mundo">
@@ -29,17 +29,19 @@
     <script>
       (function () {
         try {
-          if (window.localStorage.getItem("zm-invert") === "on") document.documentElement.dataset.invert = "on";
+          if (window.localStorage.getItem("zm-invert") === "off") {
+            document.documentElement.removeAttribute("data-invert");
+          }
         } catch (e) {}
       })();
     </script>
     <link rel="stylesheet" href="/assets/styles.css">
     <style>
-      html, body { background: #070707; }
-      html[data-invert="on"], html[data-invert="on"] body { background: #f3eee7; }
+      html, body { background: #201f1e; }
+      html[data-invert="on"], html[data-invert="on"] body { background: #e6e1df; }
       body { margin: 0; }
-      .no-js { box-sizing: border-box; min-height: 100vh; padding: 3rem 1.5rem; color: #f4f1eb; background: #070707; font-family: Arial, sans-serif; }
-      .no-js a { color: #ff6424; }
+      .no-js { box-sizing: border-box; min-height: 100vh; padding: 3rem 1.5rem; color: #1a0902; background: #fff9f7; font-family: Arial, sans-serif; }
+      .no-js a { color: #e9490c; }
     </style>
   </head>
   <body class="is-loading">
@@ -62,11 +64,6 @@
         <p><a href="mailto:zayne.mayo@gmail.com">zayne.mayo@gmail.com</a> · <a href="https://corez.pro">Corez.pro</a></p>
       </main>
     </noscript>
-
-    <aside class="ribbon" aria-label="Zayne Mundo — Portfolio 2026">
-      <span class="ribbon__mark">ZM.</span>
-      <span class="ribbon__text">Portfolio — 2026</span>
-    </aside>
 
     <div class="cursor-dot" id="cursorDot" aria-hidden="true"></div>
     <div class="lightbox" id="lightbox" hidden aria-modal="true" role="dialog" aria-label="Playground image viewer">

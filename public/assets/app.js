@@ -46,14 +46,12 @@ function topNav(route) {
   const workActive = route === "home" || route === "project";
   return `
     <header class="top-nav">
-      <a class="nav-brand" href="/" aria-label="Zayne Mundo — home">ZM<span>.</span></a>
       <nav class="top-nav__links" aria-label="Primary">
         <a href="/" class="${workActive ? "is-active" : ""}"${workActive ? ' aria-current="page"' : ""}>Work</a>
         <a href="/about" class="${route === "about" ? "is-active" : ""}"${route === "about" ? ' aria-current="page"' : ""}>About</a>
         <a href="/playground" class="${route === "playground" ? "is-active" : ""}"${route === "playground" ? ' aria-current="page"' : ""}>Playground</a>
       </nav>
       <a class="top-nav__mail" href="mailto:${PROFILE.email}">${PROFILE.email.replace("@", "@")} <span aria-hidden="true">↗</span></a>
-      ${route !== "home" ? `<a class="top-nav__back" href="/">← Work</a>` : ""}
     </header>`;
 }
 
@@ -290,8 +288,8 @@ function drawOrbit(second, minute) {
   const step = (Math.PI * 2) / 60;
   const start = ((-90 + minute * 4.2) * Math.PI) / 180;
   const invert = state.inverted;
-  const normalColor = invert ? "#191411" : "#f3eee8";
-  const accentColor = invert ? "#e5440a" : "#ff6a2b";
+  const normalColor = invert ? "#1a0902" : "#fef3ee";
+  const accentColor = invert ? "#ff5610" : "#ff5610";
   let labelMarkup = "";
 
   for (let i = 0; i <= count; i += 1) {
@@ -554,17 +552,33 @@ function setMeta(title, description) {
   document.title = title;
   const meta = document.querySelector('meta[name="description"]');
   if (meta && description) meta.setAttribute("content", description);
+  const path = window.location.pathname === "/work" ? "/" : window.location.pathname;
+  const url = `${window.location.origin}${path}`;
+  const set = (selector, attr, value) => {
+    const el = document.querySelector(selector);
+    if (el && value) el.setAttribute(attr, value);
+  };
+  set('link[rel="canonical"]', "href", url);
+  set('meta[property="og:url"]', "content", url);
+  set('meta[property="og:title"]', "content", title);
+  set('meta[name="twitter:title"]', "content", title);
+  if (description) {
+    set('meta[property="og:description"]', "content", description);
+    set('meta[name="twitter:description"]', "content", description);
+  }
 }
 
 function resolveRoute(pathname) {
   let path = pathname || "/";
   if (path.length > 1) path = path.replace(/\/+$/, "");
-  if (path === "/" || path === "/index.html") return { kind: "home" };
+  if (path === "/" || path === "/work" || path === "/index.html") return { kind: "home" };
   if (path === "/about") return { kind: "about" };
   if (path === "/playground") return { kind: "playground" };
   const match = path.match(/^\/work\/([^/]+)$/);
   if (match) {
-    const project = projectBySlug(decodeURIComponent(match[1]));
+    const slug = decodeURIComponent(match[1]);
+    const aliases = { "nordic-home-health": "nordic-home-healthcare" };
+    const project = projectBySlug(aliases[slug] || slug);
     if (project) return { kind: "project", project };
   }
   return { kind: "notfound" };
@@ -625,7 +639,7 @@ function navigate(href, { replace = false } = {}) {
 /* ── Appearance, sound, lightbox, cursor ─────────────────────────────────── */
 
 function syncControls() {
-  document.querySelectorAll("[data-invert]").forEach((el) => {
+  document.querySelectorAll("button[data-invert]").forEach((el) => {
     el.setAttribute("aria-pressed", String(state.inverted));
     if (el.classList.contains("dock-button")) el.setAttribute("aria-label", state.inverted ? "Use dark colors" : "Invert color");
   });
@@ -639,6 +653,8 @@ function toggleInvert() {
   state.inverted = !state.inverted;
   if (state.inverted) root.dataset.invert = "on";
   else delete root.dataset.invert;
+  const themeColor = document.querySelector('meta[name="theme-color"]');
+  if (themeColor) themeColor.setAttribute("content", state.inverted ? "#e6e1df" : "#201f1e");
   try {
     window.localStorage.setItem("zm-invert", state.inverted ? "on" : "off");
   } catch (error) {}
@@ -809,7 +825,7 @@ function bindGlobalEvents() {
       openLightbox(Number(galleryItem.dataset.galleryIndex));
       return;
     }
-    const invert = event.target.closest?.("[data-invert]");
+    const invert = event.target.closest?.("button[data-invert]");
     if (invert) {
       toggleInvert();
       return;

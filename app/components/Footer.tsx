@@ -27,9 +27,11 @@ export function Footer() {
           {/* Signature */}
           <div className="flex flex-col justify-between gap-8">
             <div>
-              <Link href="/" className="site-display text-3xl text-ink">
+              {/* The home route is served by the standalone folio, so use a full-page link. */}
+              {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+              <a href="/" className="site-display text-3xl text-ink">
                 zayne<span className="text-brand">.</span>
-              </Link>
+              </a>
               <p className="mt-4 max-w-xs text-sm leading-relaxed text-ink-soft">
                 Graphic designer &amp; web developer in Dubai. Brand visuals, 2D illustration,
                 mockups, and websites that move numbers.
@@ -41,15 +43,25 @@ export function Footer() {
           {/* Pages */}
           <nav aria-label="Footer pages" className="flex flex-col gap-3">
             <span className="site-mono mb-2 text-ink-soft">Pages</span>
-            {pages.map((page) => (
-              <Link
-                key={page.href}
-                href={page.href}
-                className="w-fit text-sm text-ink transition-colors hover:text-brand"
-              >
-                {page.label}
-              </Link>
-            ))}
+            {pages.map((page) =>
+              page.href === "/" ? (
+                <a
+                  key={page.href}
+                  href={page.href}
+                  className="w-fit text-sm text-ink transition-colors hover:text-brand"
+                >
+                  {page.label}
+                </a>
+              ) : (
+                <Link
+                  key={page.href}
+                  href={page.href}
+                  className="w-fit text-sm text-ink transition-colors hover:text-brand"
+                >
+                  {page.label}
+                </Link>
+              )
+            )}
           </nav>
 
           {/* Elsewhere */}

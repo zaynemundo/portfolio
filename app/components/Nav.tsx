@@ -80,7 +80,9 @@ export function Nav({ cvPath = "/docs/zayne-mundo-cv.pdf" }: Props) {
             }`}
           >
             {/* Brand */}
-            <Link
+            {/* The home route is served by the standalone folio, so use a full-page link. */}
+            {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+            <a
               href="/"
               aria-label="Zayne Mundo — home"
               className="group flex shrink-0 items-baseline gap-2"
@@ -89,23 +91,26 @@ export function Nav({ cvPath = "/docs/zayne-mundo-cv.pdf" }: Props) {
                 zayne<span className="text-brand">.</span>
               </span>
               <span className="site-mono hidden text-ink-soft sm:inline">Designer</span>
-            </Link>
+            </a>
 
             {/* Desktop links */}
             <nav aria-label="Primary" className="hidden items-center gap-1 md:flex">
-              {navLinks.map((link) => (
-                <Link
-                  key={link.href}
-                  href={link.href}
-                  className={`site-mono rounded-full px-4 py-2 transition-colors duration-200 ${
-                    isActive(link.href)
-                      ? "bg-ink/[0.06] text-ink"
-                      : "text-ink-soft hover:bg-ink/[0.05] hover:text-ink"
-                  }`}
-                >
-                  {link.label}
-                </Link>
-              ))}
+              {navLinks.map((link) => {
+                const className = `site-mono rounded-full px-4 py-2 transition-colors duration-200 ${
+                  isActive(link.href)
+                    ? "bg-ink/[0.06] text-ink"
+                    : "text-ink-soft hover:bg-ink/[0.05] hover:text-ink"
+                }`;
+                return link.href.startsWith("/#") ? (
+                  <a key={link.href} href={link.href} className={className}>
+                    {link.label}
+                  </a>
+                ) : (
+                  <Link key={link.href} href={link.href} className={className}>
+                    {link.label}
+                  </Link>
+                );
+              })}
             </nav>
 
             {/* Right cluster */}
@@ -158,17 +163,29 @@ export function Nav({ cvPath = "/docs/zayne-mundo-cv.pdf" }: Props) {
       >
         <div className="site-container flex h-full flex-col justify-between pb-10 pt-28">
           <nav aria-label="Mobile primary" className="flex flex-col">
-            {navLinks.map((link, i) => (
-              <Link
-                key={link.href}
-                href={link.href}
-                onClick={() => setMenuOpen(false)}
-                className="site-display group flex items-baseline justify-between border-b border-line py-5 text-5xl text-ink"
-              >
-                {link.label}
-                <span className="site-mono text-ink-soft">0{i + 1}</span>
-              </Link>
-            ))}
+            {navLinks.map((link, i) =>
+              link.href.startsWith("/#") ? (
+                <a
+                  key={link.href}
+                  href={link.href}
+                  onClick={() => setMenuOpen(false)}
+                  className="site-display group flex items-baseline justify-between border-b border-line py-5 text-5xl text-ink"
+                >
+                  {link.label}
+                  <span className="site-mono text-ink-soft">0{i + 1}</span>
+                </a>
+              ) : (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  onClick={() => setMenuOpen(false)}
+                  className="site-display group flex items-baseline justify-between border-b border-line py-5 text-5xl text-ink"
+                >
+                  {link.label}
+                  <span className="site-mono text-ink-soft">0{i + 1}</span>
+                </Link>
+              )
+            )}
           </nav>
 
           <div className="flex flex-col gap-4">

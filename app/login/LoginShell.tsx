@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import {
   readStoredTheme,
@@ -47,14 +46,16 @@ export function LoginShell({ title, subtitle, children }: Props) {
     >
       <div className="min-h-screen flex flex-col px-6 py-8 sm:px-12 sm:py-10">
         {/* Set like the favicon; takes you to the public site. */}
-        <Link
+        {/* The home route is served by the standalone folio, so use a full-page link. */}
+        {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+        <a
           href="/"
           aria-label="Go to the homepage"
           title="Go to the homepage"
           className="self-start text-[22px] font-extrabold tracking-[-0.04em] text-foreground hover:opacity-70 transition-opacity"
         >
           ZM
-        </Link>
+        </a>
 
         <div className="flex-1 flex flex-col justify-center w-full max-w-sm mx-auto py-10">
           <h1 className="text-[28px] font-bold tracking-tight text-foreground">
@@ -66,12 +67,13 @@ export function LoginShell({ title, subtitle, children }: Props) {
           {hydrated ? children : <div className="min-h-[280px]" aria-hidden="true" />}
         </div>
 
-        <Link
+        {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+        <a
           href="/"
           className="self-start text-[12.5px] text-muted-foreground hover:text-foreground transition-colors"
         >
           ← Back to the website
-        </Link>
+        </a>
       </div>
 
       <div className="hidden md:block h-screen sticky top-0 overflow-hidden">

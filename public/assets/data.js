@@ -5,7 +5,7 @@
 export const PROFILE = {
   name: "Zayne Mundo",
   role: "Graphic Designer & Web Developer",
-  location: "Dubai, UAE",
+  location: "Dubai, United Arab Emirates",
   timeZone: "Asia/Dubai",
   email: "zayne.mayo@gmail.com",
   linkedin: "https://www.linkedin.com/in/zayne-mundo",
