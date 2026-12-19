@@ -11,6 +11,7 @@ const state = {
   inverted: root.dataset.invert === "on",
   soundOn: false,
   audio: null,
+  musicFadeTimer: 0,
   timers: [],
   autoTimer: null,
   lastFocused: null,
@@ -70,7 +71,7 @@ function mobileDock(route) {
       ${link("playground", "play", "Play")}
       <span class="dock-sep" aria-hidden="true"></span>
       <button class="dock-button" type="button" data-invert aria-label="Invert color" aria-pressed="${state.inverted}">${ICONS.contrast}</button>
-      <button class="dock-button" type="button" data-sound aria-label="Toggle ambient sound" aria-pressed="${state.soundOn}">${ICONS.sound}</button>
+      <button class="dock-button" type="button" data-sound aria-label="Toggle music" aria-pressed="${state.soundOn}">${ICONS.sound}</button>
     </nav>`;
 }
 
@@ -78,7 +79,7 @@ function leftControls() {
   return `
     <div class="left-controls">
       <button class="text-control" type="button" data-invert aria-pressed="${state.inverted}">Invert color</button>
-      <button class="text-control" type="button" data-sound aria-pressed="${state.soundOn}">
+      <button class="text-control" type="button" data-sound aria-label="Toggle music" aria-pressed="${state.soundOn}">
         <span>Sound:</span><span class="sound-mark" aria-hidden="true"></span>
       </button>
     </div>`;
@@ -228,10 +229,6 @@ function goToSlide(nextIndex, { automatic = false } = {}) {
   state.index = normalized;
   paintSlides();
   resetAutoAdvance();
-  if (state.soundOn) {
-    const p = PROJECTS[state.index];
-    playTone(automatic ? 329.63 : 392 + state.index * 26, 0.42);
-  }
 }
 
 /* ── Orbit clock ─────────────────────────────────────────────────────────── */
@@ -972,7 +969,7 @@ function syncControls() {
   });
   document.querySelectorAll("[data-sound]").forEach((el) => {
     el.setAttribute("aria-pressed", String(state.soundOn));
-    if (el.classList.contains("dock-button")) el.setAttribute("aria-label", state.soundOn ? "Turn ambient sound off" : "Turn ambient sound on");
+    el.setAttribute("aria-label", state.soundOn ? "Turn music off" : "Turn music on");
   });
 }
 
@@ -988,84 +985,83 @@ function toggleInvert() {
   syncControls();
 }
 
+const MUSIC_SRC = "/assets/audio/one-punch-man-ballad.mp3";
+const MUSIC_VOLUME = 0.5;
+
 function ensureAudio() {
   if (state.audio) return state.audio;
-  const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-  if (!AudioContextClass) return null;
   try {
-    const ctx = new AudioContextClass();
-    const master = ctx.createGain();
-    master.gain.value = 0;
-    master.connect(ctx.destination);
-    const filter = ctx.createBiquadFilter();
-    filter.type = "lowpass";
-    filter.frequency.value = 520;
-    filter.Q.value = 0.45;
-    filter.connect(master);
-    const voices = [
-      { freq: 110, type: "sine", gain: 0.46 },
-      { freq: 164.81, type: "sine", gain: 0.24 },
-      { freq: 220.4, type: "triangle", gain: 0.08 },
-      { freq: 329.63, type: "sine", gain: 0.04 },
-    ];
-    const nodes = voices.map((voice) => {
-      const osc = ctx.createOscillator();
-      const g = ctx.createGain();
-      osc.type = voice.type;
-      osc.frequency.value = voice.freq;
-      g.gain.value = voice.gain;
-      osc.connect(g);
-      g.connect(filter);
-      osc.start();
-      return osc;
+    const audio = new Audio();
+    audio.src = MUSIC_SRC;
+    audio.loop = true;
+    audio.preload = "none";
+    audio.volume = 0;
+    audio.setAttribute("aria-hidden", "true");
+    audio.dataset.siteMusic = "";
+    audio.addEventListener("error", () => {
+      if (state.audio !== audio) return;
+      state.soundOn = false;
+      syncControls();
     });
-    state.audio = { ctx, master, nodes };
+    document.body.appendChild(audio);
+    state.audio = audio;
     return state.audio;
   } catch (error) {
     return null;
   }
 }
 
-function playTone(frequency = 440, duration = 0.45) {
-  if (!state.soundOn || !state.audio) return;
-  const { ctx, master } = state.audio;
-  if (ctx.state !== "running") return;
-  try {
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = "sine";
-    osc.frequency.value = frequency;
-    gain.gain.setValueAtTime(0.0001, ctx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.055, ctx.currentTime + 0.018);
-    gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + duration);
-    osc.connect(gain);
-    gain.connect(master);
-    osc.start();
-    osc.stop(ctx.currentTime + duration + 0.04);
-  } catch (error) {}
+/** Fade the native audio element so play/pause never clicks or cuts abruptly. */
+function fadeMusic(targetVolume, duration, onDone) {
+  const audio = state.audio;
+  window.clearInterval(state.musicFadeTimer);
+  state.musicFadeTimer = 0;
+  if (!audio) {
+    if (onDone) onDone();
+    return;
+  }
+  const from = audio.volume;
+  const target = Math.min(1, Math.max(0, targetVolume));
+  const started = performance.now();
+  state.musicFadeTimer = window.setInterval(() => {
+    const progress = Math.min(1, (performance.now() - started) / duration);
+    audio.volume = Math.min(1, Math.max(0, from + (target - from) * progress));
+    if (progress < 1) return;
+    window.clearInterval(state.musicFadeTimer);
+    state.musicFadeTimer = 0;
+    if (onDone) onDone();
+  }, 25);
 }
 
 function toggleSound() {
+  const audio = state.audio;
   if (!state.soundOn) {
-    const audio = ensureAudio();
-    if (!audio) return;
+    const music = ensureAudio();
+    if (!music) return;
     state.soundOn = true;
-    audio.ctx.resume().catch(() => {});
-    const now = audio.ctx.currentTime;
-    audio.master.gain.cancelScheduledValues(now);
-    audio.master.gain.setValueAtTime(Math.max(0.0001, audio.master.gain.value), now);
-    audio.master.gain.linearRampToValueAtTime(0.021, now + 0.4);
-    playTone(523.25, 0.75);
+    music.volume = 0;
+    // Browsers require a user gesture before audio can start. This button is
+    // that gesture, so the song only ever plays after a deliberate click/tap.
+    const playback = music.play();
+    if (playback && typeof playback.then === "function") {
+      playback
+        .then(() => {
+          if (state.soundOn && state.audio === music) fadeMusic(MUSIC_VOLUME, 750);
+        })
+        .catch(() => {
+          if (state.audio !== music) return;
+          state.soundOn = false;
+          syncControls();
+        });
+    } else if (state.audio === music) {
+      fadeMusic(MUSIC_VOLUME, 750);
+    }
   } else {
     state.soundOn = false;
-    if (state.audio) {
-      const now = state.audio.ctx.currentTime;
-      state.audio.master.gain.cancelScheduledValues(now);
-      state.audio.master.gain.setValueAtTime(Math.max(0.0001, state.audio.master.gain.value), now);
-      state.audio.master.gain.linearRampToValueAtTime(0, now + 0.3);
-      window.setTimeout(() => {
-        if (!state.soundOn && state.audio) state.audio.ctx.suspend().catch(() => {});
-      }, 420);
+    if (audio) {
+      fadeMusic(0, 300, () => {
+        if (!state.soundOn && state.audio === audio) audio.pause();
+      });
     }
   }
   syncControls();
