@@ -7,7 +7,7 @@ import { cn } from "@/app/lib/utils";
 const NUMBER = new Intl.NumberFormat("en-GB");
 const COUNTRY = new Intl.DisplayNames(["en"], { type: "region" });
 
-/** "/work/pno-marinas" → "P&O Marinas"; other pages get a plain name. */
+/** "/work/office-inspirations" → "Office Inspirations"; other pages get a plain name. */
 function pageName(path: string, caseStudies: Map<string, string>): string {
   const match = path.match(/^\/(?:work|projects)\/([^/]+)/);
   if (match) return caseStudies.get(match[1]) ?? path;

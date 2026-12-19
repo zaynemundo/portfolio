@@ -1,8 +1,6 @@
 import type { Metadata } from "next";
-import type { ProjectCard } from "@/app/lib/projects";
 import { getPublishedProjectCards, getFeaturedProjectSlugs } from "@/app/lib/projects-db";
 import { getSiteSettings } from "@/app/lib/settings-db";
-import { staticProjects } from "@/app/lib/projects-static";
 import { SITE_URL } from "@/app/lib/site-url";
 import { SITE_DESCRIPTION, SITE_TITLE } from "@/app/lib/seo";
 
@@ -29,16 +27,12 @@ export function generateMetadata(): Metadata {
 
 export default async function Home() {
   const settings = await getSiteSettings();
-  const dbProjects = await getPublishedProjectCards();
-
-  const allProjects: ProjectCard[] = (
-    dbProjects.length > 0 ? dbProjects : staticProjects
-  ) as ProjectCard[];
+  const allProjects = await getPublishedProjectCards();
 
   /* Featured picks the rows on the homepage; fill up to three with the rest
      while fewer than three projects are flagged as featured. */
   const featuredSlugs =
-    dbProjects.length > 0 ? new Set(await getFeaturedProjectSlugs()) : new Set<string>();
+    allProjects.length > 0 ? new Set(await getFeaturedProjectSlugs()) : new Set<string>();
   const featured = allProjects.filter((project) => featuredSlugs.has(project.slug));
   const ordered = [...featured, ...allProjects.filter((project) => !featured.includes(project))];
   const projects = ordered.slice(0, 3);
@@ -81,7 +75,7 @@ export default async function Home() {
       <HomeHero cvPath={settings.resumeUrl} />
       <HomeTicker />
       <HomeApproach />
-      <HomeWorkIndex projects={projects} />
+      {projects.length > 0 && <HomeWorkIndex projects={projects} />}
       <HomeNumbers />
       <HomeAbout
         portraitUrl={settings.portraitUrl}

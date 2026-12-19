@@ -403,7 +403,7 @@ model Note {
 /// browser and the day, so it changes every day and can't be traced back.
 model PageView {
   id        String   @id @default(cuid())
-  /// "/work/pno-marinas"
+  /// "/work/office-inspirations"
   path      String
   /// Only the referring site's name, e.g. "linkedin.com"; null for direct visits.
   referrer  String?

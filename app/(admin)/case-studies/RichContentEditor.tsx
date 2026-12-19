@@ -20,7 +20,7 @@ function asObj(value: unknown): Obj {
 /**
  * The detailed write-up: one fold-away card per chapter of the public case
  * study page, in the order they appear there. Every case study uses the
- * same chapters, set by P&O Marinas.
+ * same chapters.
  */
 export function RichContentEditor({ value, onChange }: { value: Obj; onChange: (next: Obj) => void }) {
   const [open, setOpen] = useState<Set<string>>(new Set());

@@ -42,7 +42,7 @@ export function TileFrame({
 export function TileActions({
   label, handle, lifted, onEdit, onRemove, meta,
 }: {
-  /** What the tile is, for screen readers: "P&O Marinas", "image 2". */
+  /** What the tile is, for screen readers: "Office Inspirations", "image 2". */
   label: string;
   handle: React.ButtonHTMLAttributes<HTMLButtonElement>;
   lifted: boolean;
