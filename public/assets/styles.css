@@ -1789,7 +1789,7 @@ html[data-invert="on"] .hero-media img {
 
   .hero-slide::before {
     background:
-      linear-gradient(180deg, rgba(0, 0, 0, 0.08) 0%, rgba(0, 0, 0, 0) 26%, rgba(0, 0, 0, 0.28) 100%);
+      linear-gradient(180deg, rgba(0, 0, 0, 0.08) 0%, transparent 26%, transparent 73%, rgba(0, 0, 0, 0.58) 100%);
   }
 
   .hero-media {
@@ -2264,7 +2264,7 @@ html[data-invert="on"] .hero-media img {
     pointer-events: none;
     background:
       linear-gradient(180deg, rgba(0, 0, 0, 0.32) 0%, rgba(0, 0, 0, 0) 26%, rgba(0, 0, 0, 0) 66%, rgba(0, 0, 0, 0.38) 100%),
-      radial-gradient(52% 42% at 50% 47%, rgba(0, 0, 0, 0.26) 0%, rgba(0, 0, 0, 0.12) 58%, rgba(0, 0, 0, 0) 100%),
+      radial-gradient(68% 23% at 50% 47%, rgba(0, 0, 0, 0.5) 0%, rgba(0, 0, 0, 0.34) 52%, transparent 100%),
       radial-gradient(88% 82% at 50% 49%, rgba(0, 0, 0, 0.1) 0%, rgba(0, 0, 0, 0.16) 57%, rgba(0, 0, 0, 0.38) 100%);
   }
 

@@ -27,7 +27,7 @@ export const PROJECTS = [
     tagline: "Turn ideas into websites, apps & games with AI.",
     hero: "/assets/media/hero-corez.webp",
     heroSm: "/assets/media/hero-corez-sm.webp",
-    heroAlt: "Interlocking metallic Corez ribbon mark lit in blue",
+    heroAlt: "A looping chrome ribbon with luminous glass edges against cobalt blue",
     accent: "#b7c8ff",
     intro:
       "Corez is my own bet: a conversational AI builder that turns plain-language ideas into working websites, apps and games. I founded it and develop it end to end — which keeps every client project I touch grounded in what is actually shippable.",
@@ -72,7 +72,7 @@ export const PROJECTS = [
     tagline: "A 640% lift in account visibility through design + SEO.",
     hero: "/assets/media/hero-office.webp",
     heroSm: "/assets/media/hero-office-sm.webp",
-    heroAlt: "Sculptural yellow office chair on a dark studio stage — Office Inspirations campaign",
+    heroAlt: "A mustard-yellow Noodle lounge chair in a shaft of sunlight against terracotta",
     accent: "#f1b840",
     intro:
       "Office Inspirations had the work but not the attention: strong projects, quiet channels. I joined the marketing team to change that — owning visual direction, content and the website as one system, not three jobs.",
@@ -116,7 +116,7 @@ export const PROJECTS = [
     tagline: "A rebuilt website and SEO engine in four months.",
     hero: "/assets/media/hero-nordic.webp",
     heroSm: "/assets/media/hero-nordic-sm.webp",
-    heroAlt: "Two smiling Nordic Home Healthcare professionals celebrating with a high five",
+    heroAlt: "A caregiver gently supporting an older adult’s hand by a sunlit window",
     accent: "#8ab7ff",
     intro:
       "Nordic Home Healthcare needed visibility it could measure: a site that worked, content that ranked, and print that recruited. Four months, one designer-marketer, the whole funnel.",
@@ -160,7 +160,7 @@ export const PROJECTS = [
     tagline: "Website, SEO and social for an interior consultancy.",
     hero: "/assets/media/hero-jr.webp",
     heroSm: "/assets/media/hero-jr-sm.webp",
-    heroAlt: "JR Design website shown across layered interior-design pages",
+    heroAlt: "A sunlit spiral staircase with travertine steps and curved walnut walls",
     accent: "#d5aa7d",
     intro:
       "JR Design, an interior architecture consultancy, needed one person to own the whole digital surface: build the site, keep it fast and updated, grow it through SEO — and design the campaign visuals around it.",
@@ -204,7 +204,7 @@ export const PROJECTS = [
     tagline: "Social media management with weekly analytics.",
     hero: "/assets/media/hero-sarad.webp",
     heroSm: "/assets/media/hero-sarad-sm.webp",
-    heroAlt: "Sarad Lash gold-dot pink bottles arranged on mint",
+    heroAlt: "Close-up of curled lashes and shimmering rose eyeshadow",
     accent: "#ff8bb8",
     intro:
       "Sarad Lash Academy UAE needed consistency: a posting schedule that actually ships, every post optimised, and numbers reported weekly so strategy follows evidence — not vibes.",
