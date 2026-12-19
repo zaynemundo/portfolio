@@ -42,6 +42,16 @@
           if (!isLight) root.removeAttribute("data-invert");
         } catch (e) {}
       })();
+      (function () {
+        try {
+          var mode = new URLSearchParams(location.search).get("intro");
+          var seen = localStorage.getItem("zm-intro-seen") === "1";
+          var calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+          if (mode === "0" || calm || (seen && mode !== "1")) {
+            document.documentElement.classList.add("intro-skip");
+          }
+        } catch (e) {}
+      })();
     </script>
     <link rel="stylesheet" href="/assets/styles.css">
     <style>
@@ -55,11 +65,33 @@
   <body class="is-loading">
     <a class="skip-link" href="#main">Skip to content</a>
 
-    <div class="loader" id="loader" aria-hidden="true">
-      <div class="loader__inner">
-        <div class="loader__mark">ZM<span>.</span></div>
-        <div class="loader__meta"><span>Zayne Mundo</span><span>Portfolio — 2026</span></div>
-        <div class="loader__track"><span></span></div>
+    <div class="intro" id="loader" aria-hidden="true">
+      <div class="intro__bg intro__bg--top"></div>
+      <div class="intro__bg intro__bg--bottom"></div>
+      <div class="intro__wipe-line"></div>
+      <div class="intro__content">
+        <span class="intro__year intro__year--l">(20</span>
+        <span class="intro__year intro__year--r">26)</span>
+        <span class="intro__name intro__name--l">Zayne</span>
+        <svg class="intro__emblem" viewBox="0 0 140 140" fill="none" aria-hidden="true">
+          <circle cx="70" cy="70" r="56" class="intro__ring intro__ring--outer"/>
+          <circle cx="70" cy="70" r="39" class="intro__ring intro__ring--inner"/>
+          <ellipse cx="70" cy="70" rx="64" ry="23" transform="rotate(-32 70 70)" class="intro__orbit"/>
+          <ellipse cx="70" cy="70" rx="58" ry="32" transform="rotate(54 70 70)" class="intro__orbit intro__orbit--soft"/>
+          <g class="intro__ticks">
+            <path d="M70 8v7M70 125v7M8 70h7M125 70h7M26 26l5 5M109 109l5 5M114 26l-5 5M31 109l-5 5"/>
+          </g>
+          <g class="intro__satellite"><circle cx="129" cy="46" r="4.5"/></g>
+          <text x="70" y="81" text-anchor="middle" class="intro__monogram">ZM</text>
+          <circle cx="70" cy="70" r="2.5" class="intro__core"/>
+        </svg>
+        <span class="intro__name intro__name--r">Mundo</span>
+        <span class="intro__tag">Designer &amp; developer <i>—</i> Dubai</span>
+      </div>
+      <button class="intro__skip" id="introSkip" type="button">Skip intro <span aria-hidden="true">→</span></button>
+      <div class="intro__caption">
+        <span>Portfolio</span>
+        <span>Graphic design / Web / Motion</span>
       </div>
     </div>
 
@@ -73,7 +105,8 @@
       </main>
     </noscript>
 
-    <div class="cursor-dot" id="cursorDot" aria-hidden="true"></div>
+    <div class="cursor" id="cursor" aria-hidden="true"><span class="cursor-dot"></span><span class="cursor-box"></span></div>
+    <div class="cursor-label" id="cursorLabel" aria-hidden="true" data-mode=""><span class="cursor-txt" id="cursorText"></span></div>
     <div class="lightbox" id="lightbox" hidden aria-modal="true" role="dialog" aria-label="Playground image viewer">
       <button type="button" class="lightbox__close" data-lightbox-close aria-label="Close image viewer">Close <span>×</span></button>
       <figure class="lightbox__figure">
