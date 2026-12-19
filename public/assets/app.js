@@ -155,12 +155,18 @@ function shell(route, left, right) {
 
 /* ── Home ────────────────────────────────────────────────────────────────── */
 
+function projectHeroDim(project) {
+  return {
+    "nordic-home-healthcare": ["0.55", "0.6"],
+    "jr-design": ["0.6", "0.64"],
+  }[project.slug] || ["0.67", "0.72"];
+}
+
 function heroSlide(project, index) {
   const n = PROJECTS.length;
   const prev = PROJECTS[(index - 1 + n) % n];
   const next = PROJECTS[(index + 1) % n];
-  const dim = { "nordic-home-healthcare": "0.55", "jr-design": "0.6" }[project.slug] || "0.67";
-  const dimMobile = { "nordic-home-healthcare": "0.6", "jr-design": "0.64" }[project.slug] || "0.72";
+  const [dim, dimMobile] = projectHeroDim(project);
   return `
     <article class="hero-slide" data-slide="${index}" data-slug="${project.slug}" style="--project-accent:${project.accent};--hero-dim:${dim};--hero-dim-mobile:${dimMobile}" aria-roledescription="slide" aria-label="${index + 1} of ${n}: ${escapeHtml(project.title)}" aria-hidden="true">
       <a class="hero-media" href="/work/${project.slug}" tabindex="-1" aria-label="View ${escapeHtml(project.title)} case study">
@@ -186,7 +192,10 @@ function heroSlide(project, index) {
 
 function renderHome() {
   const deckCards = PROJECTS.slice(0, 5)
-    .map((project) => `<img class="home-deck__card" src="${project.heroSm}" alt="" width="640" height="800" decoding="async">`)
+    .map((project, index) => {
+      const [dim, dimMobile] = projectHeroDim(project);
+      return `<img class="home-deck__card" data-slide="${index}" style="--hero-dim:${dim};--hero-dim-mobile:${dimMobile}" src="${project.heroSm}" alt="" width="640" height="800" decoding="async">`;
+    })
     .join("");
   const right = `
     <h1 class="sr-only">Zayne Mundo — selected work</h1>
@@ -225,15 +234,18 @@ function resetAutoAdvance() {
   state.autoTimer = null;
 }
 
-/* A short deck riffle introduces the selected work after the brand intro.
-   Project cards pass through the centre before the lead image expands. */
+/* The home deck introduces the selected work after the brand intro. It
+   riffles through the covers for five seconds while the visitor stays on the
+   stage, then the current card grows out to fill the whole right-hand box. */
 function startHomeDeck() {
   const shellEl = document.querySelector(".site-shell");
   const deck = document.getElementById("homeDeck");
   if (!shellEl || !deck || state.route !== "home" || reduceMotion.matches) return false;
   const cards = [...deck.querySelectorAll(".home-deck__card")];
   if (!cards.length) return false;
-  const totalSteps = 10;
+  // Land back on the first project and spend five seconds on the stage.
+  const totalSteps = cards.length * Math.max(1, Math.round(25 / cards.length));
+  const stepMs = Math.round(5000 / totalSteps);
   let step = 0;
   const paint = () => {
     const front = step % cards.length;
@@ -245,8 +257,9 @@ function startHomeDeck() {
     });
   };
   shellEl.classList.add("is-decking");
-  shellEl.classList.remove("is-revealed");
-  deck.classList.remove("is-leaving");
+  shellEl.classList.remove("is-revealed", "is-deck-expanding");
+  deck.classList.remove("is-leaving", "is-expanding");
+  deck.style.removeProperty("--deck-expand-scale");
   paint();
   state.orbitIntroStart = performance.now();
   state.deckTimer = window.setInterval(() => {
@@ -255,13 +268,36 @@ function startHomeDeck() {
       return;
     }
     step += 1;
-    if (step >= totalSteps) {
-      finishHomeDeck();
-      return;
-    }
     paint();
-  }, 145);
+    if (step >= totalSteps) {
+      window.clearInterval(state.deckTimer);
+      state.deckTimer = 0;
+      expandHomeDeck();
+    }
+  }, stepMs);
   return true;
+}
+
+/* After the five-second dwell, the front cover scales up over the whole
+   stage. Other cards fade, the stage darkens like the hero image, and the
+   real carousel takes over seamlessly when the cover fills the panel. */
+function expandHomeDeck() {
+  const shellEl = document.querySelector(".site-shell");
+  const deck = document.getElementById("homeDeck");
+  if (!shellEl || !deck || !shellEl.classList.contains("is-decking")) return;
+  const front = deck.querySelector(".home-deck__card.is-front");
+  if (!front || !deck.clientWidth || !deck.clientHeight || !front.offsetWidth || !front.offsetHeight) {
+    finishHomeDeck();
+    return;
+  }
+  const scale = Math.max(deck.clientWidth / front.offsetWidth, deck.clientHeight / front.offsetHeight);
+  deck.style.setProperty("--deck-expand-scale", scale.toFixed(4));
+  shellEl.classList.add("is-deck-expanding");
+  deck.classList.add("is-expanding");
+  state.deckOutTimer = window.setTimeout(() => {
+    state.deckOutTimer = 0;
+    finishHomeDeck();
+  }, 1080);
 }
 
 function finishHomeDeck(aborted = false) {
@@ -272,24 +308,28 @@ function finishHomeDeck(aborted = false) {
   const shellEl = document.querySelector(".site-shell");
   const deck = document.getElementById("homeDeck");
   if (!shellEl || !shellEl.classList.contains("is-decking")) return;
+  const front = deck?.querySelector(".home-deck__card.is-front");
+  const landedIndex = Number(front?.dataset.slide || 0);
+  deck?.classList.remove("is-leaving", "is-expanding");
+  deck?.style.removeProperty("--deck-expand-scale");
   if (aborted) {
-    shellEl.classList.remove("is-decking");
+    shellEl.classList.remove("is-decking", "is-deck-expanding");
     state.orbitIntroStart = 0;
     return;
   }
-  deck?.classList.add("is-leaving");
-  state.deckOutTimer = window.setTimeout(() => {
-    state.deckOutTimer = 0;
-    shellEl.classList.remove("is-decking");
-    deck?.classList.remove("is-leaving");
-    shellEl.classList.add("is-revealed");
-    playRouteEntrance();
-    refreshCursorMode();
-  }, 250);
+  if (state.index !== landedIndex) {
+    state.index = landedIndex;
+    paintSlides();
+    resetAutoAdvance();
+  }
+  shellEl.classList.remove("is-decking", "is-deck-expanding");
+  shellEl.classList.add("is-revealed", "is-from-deck");
+  playRouteEntrance();
+  refreshCursorMode();
 }
 
 function goToSlide(nextIndex) {
-  if (state.route !== "home") return;
+  if (state.route !== "home" || document.querySelector(".site-shell.is-decking")) return;
   const n = PROJECTS.length;
   const normalized = ((nextIndex % n) + n) % n;
   if (normalized === state.index) return;

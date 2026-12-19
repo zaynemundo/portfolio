@@ -3033,11 +3033,7 @@ html.is-theme-switch .invert-arm {
   display: none;
   pointer-events: none;
   opacity: 1;
-  transition: opacity 0.25s ease;
-}
-
-.home-deck.is-leaving {
-  opacity: 0;
+  border-radius: inherit;
 }
 
 .site-shell.is-decking .home-deck {
@@ -3046,6 +3042,57 @@ html.is-theme-switch .invert-arm {
 
 .site-shell.is-decking .carousel {
   visibility: hidden;
+}
+
+.site-shell.is-decking .top-nav {
+  color: var(--ink);
+  text-shadow: none;
+}
+
+.site-shell.is-decking.is-deck-expanding .top-nav {
+  color: #f3eee8;
+  text-shadow: 0 1px 18px rgba(0, 0, 0, 0.46);
+  transition:
+    color 0.28s ease 0.22s,
+    text-shadow 0.28s ease 0.22s;
+}
+
+.site-shell.is-decking .hero-slide.is-active .project-overlay {
+  opacity: 0;
+  transition: none;
+}
+
+/* The same dark vignette as the full hero fades in while the front cover
+   finishes growing, so handing over to the hero image is seamless. */
+.home-deck::before {
+  content: "";
+  position: absolute;
+  z-index: 5;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background:
+    linear-gradient(180deg, rgba(0, 0, 0, 0.46) 0%, rgba(0, 0, 0, 0) 23%, rgba(0, 0, 0, 0) 68%, rgba(0, 0, 0, 0.46) 100%),
+    radial-gradient(88% 82% at 50% 49%, rgba(0, 0, 0, 0.14) 0%, rgba(0, 0, 0, 0.22) 57%, rgba(0, 0, 0, 0.46) 100%);
+}
+
+.home-deck.is-expanding {
+  overflow: hidden;
+  border-radius: inherit;
+}
+
+.home-deck.is-expanding::before {
+  animation: deck-vignette-in 1.02s linear both;
+}
+
+@keyframes deck-vignette-in {
+  0%,
+  68% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
 }
 
 .home-deck__card {
@@ -3058,6 +3105,7 @@ html.is-theme-switch .invert-arm {
   object-fit: cover;
   border-radius: 3px;
   opacity: 0;
+  filter: saturate(1.06) contrast(1.03) brightness(var(--hero-dim, 0.67));
   box-shadow: 0 28px 65px rgba(0, 0, 0, 0.3);
   transform: translate(-50%, -50%) translate(26px, -18px) rotate(6deg) scale(0.86);
   transition:
@@ -3084,8 +3132,30 @@ html.is-theme-switch .invert-arm {
   transform: translate(-50%, -50%) translate(-34px, 19px) rotate(-9deg) scale(0.8);
 }
 
+.home-deck.is-expanding .home-deck__card:not(.is-front) {
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.home-deck.is-expanding .home-deck__card.is-front {
+  z-index: 4;
+  opacity: 1;
+  border-radius: 0;
+  box-shadow: 0 0 0 rgba(0, 0, 0, 0);
+  transform: translate(-50%, -50%) rotate(0deg) scale(calc(var(--deck-expand-scale, 4.2) * 1.055));
+  transition:
+    transform 1.02s cubic-bezier(0.76, 0, 0.24, 1),
+    border-radius 0.5s ease,
+    box-shadow 0.55s ease,
+    opacity 0.3s ease;
+}
+
 .site-shell.is-revealed .hero-slide.is-active .hero-media {
   animation: hero-card-reveal 1.15s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.site-shell.is-revealed.is-from-deck .hero-slide.is-active .hero-media {
+  animation: none;
 }
 
 @keyframes hero-card-reveal {
@@ -3105,12 +3175,23 @@ html.is-theme-switch .invert-arm {
 }
 
 @media (max-width: 900px) {
+  .home-deck::before {
+    background:
+      linear-gradient(180deg, rgba(0, 0, 0, 0.3) 0%, rgba(0, 0, 0, 0) 24%, rgba(0, 0, 0, 0) 68%, rgba(0, 0, 0, 0.4) 100%),
+      radial-gradient(85% 70% at 50% 48%, rgba(0, 0, 0, 0.3) 0%, rgba(0, 0, 0, 0.12) 62%, rgba(0, 0, 0, 0) 100%);
+  }
+
   .home-deck__card {
     width: clamp(118px, 36vw, 158px);
+    filter: saturate(1.08) contrast(1.03) brightness(var(--hero-dim-mobile, 0.84));
   }
 
   .home-deck__card.is-back {
     transform: translate(-50%, -50%) translate(23px, -18px) rotate(6.5deg) scale(0.89);
+  }
+
+  .home-deck.is-expanding .home-deck__card.is-front {
+    transform: translate(-50%, -50%) rotate(0deg) scale(calc(var(--deck-expand-scale, 4.2) * 1.025));
   }
 }
 
