@@ -3422,10 +3422,10 @@ html[data-invert="on"] .panel-left:not(.panel-left--project) {
   }
 }
 
-/* ── Theme switch: three-second circular ripple reveal from the switch ───── */
+/* ── Theme switch: one-second circular ripple reveal from the switch ─────── */
 
 ::view-transition-group(root) {
-  animation-duration: 3s;
+  animation-duration: 1s;
 }
 
 html.is-theme-switch::view-transition-image-pair(root) {
@@ -3434,7 +3434,7 @@ html.is-theme-switch::view-transition-image-pair(root) {
 
 html.is-theme-switch::view-transition-old(root),
 html.is-theme-switch::view-transition-new(root) {
-  animation-duration: 3s;
+  animation-duration: 1s;
   animation-timing-function: linear;
   animation-fill-mode: both;
   mix-blend-mode: normal;

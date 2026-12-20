@@ -1199,7 +1199,7 @@ function commitTheme(light) {
 }
 
 /* A circular View Transition reveals the new palette out from the switch
-   click over three seconds. Keyboard clicks and automatic day/night changes
+   click over one second. Keyboard clicks and automatic day/night changes
    start from the control or the middle of the viewport instead. */
 function themeRippleGeometry(event = null) {
   const control =
