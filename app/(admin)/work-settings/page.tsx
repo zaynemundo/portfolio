@@ -9,7 +9,7 @@ import { routes } from "@/app/(admin)/_routes";
 
 export default async function WorkPageSettingsPage() {
   const settings = await getSiteSettings();
-  const logos = await getClientLogos();
+  const logos = await getClientLogos({ includeHidden: true });
 
   return (
     <div>

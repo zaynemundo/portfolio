@@ -8,6 +8,7 @@
  */
 
 import { prisma } from "@/app/lib/prisma";
+import { excludedNames, excludedSlugs } from "./portfolio-exclusions";
 import type { Project } from "@/app/lib/projects";
 import type { ProjectCard } from "@/app/lib/projects";
 import { asStringArray } from "@/app/lib/json-array";
@@ -67,10 +68,16 @@ function rowToCard(row: ProjectRow): ProjectCard {
   };
 }
 
+const visibleProject = {
+  published: true,
+  name: { notIn: excludedNames },
+  slug: { notIn: excludedSlugs },
+};
+
 /** Published projects as lightweight cards, in display order. */
 export async function getPublishedProjectCards(): Promise<ProjectCard[]> {
   const rows = await prisma.project.findMany({
-    where: { published: true },
+    where: visibleProject,
     orderBy: { sortOrder: "asc" },
   });
   return rows.map(rowToCard);
@@ -78,14 +85,14 @@ export async function getPublishedProjectCards(): Promise<ProjectCard[]> {
 
 /** One published project by slug, or null if not found. */
 export async function getPublishedProject(slug: string): Promise<Project | null> {
-  const row = await prisma.project.findFirst({ where: { slug, published: true } });
+  const row = await prisma.project.findFirst({ where: { AND: [visibleProject, { slug }] } });
   return row ? rowToProject(row) : null;
 }
 
 /** Slug + name of every published project, in display order. */
 export async function getPublishedProjectIndex(): Promise<{ slug: string; name: string }[]> {
   const rows = await prisma.project.findMany({
-    where: { published: true },
+    where: visibleProject,
     orderBy: { sortOrder: "asc" },
     select: { slug: true, name: true },
   });
@@ -95,7 +102,7 @@ export async function getPublishedProjectIndex(): Promise<{ slug: string; name: 
 /** Slug + last edit of every published project, for the sitemap. */
 export async function getPublishedProjectDates(): Promise<{ slug: string; updatedAt: Date }[]> {
   return prisma.project.findMany({
-    where: { published: true },
+    where: visibleProject,
     orderBy: { sortOrder: "asc" },
     select: { slug: true, updatedAt: true },
   });
@@ -104,7 +111,7 @@ export async function getPublishedProjectDates(): Promise<{ slug: string; update
 /** Slugs of published projects flagged "Featured" (the homepage's Selected Work). */
 export async function getFeaturedProjectSlugs(): Promise<string[]> {
   const rows = await prisma.project.findMany({
-    where: { published: true, featured: true },
+    where: { ...visibleProject, featured: true },
     orderBy: { sortOrder: "asc" },
     select: { slug: true },
   });

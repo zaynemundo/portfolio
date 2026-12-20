@@ -27,7 +27,7 @@ export const PROJECTS = [
     tagline: "Turn ideas into websites, apps & games with AI.",
     hero: "/assets/media/hero-corez.webp",
     heroSm: "/assets/media/hero-corez-sm.webp",
-    heroAlt: "Interlocking metallic Corez ribbon mark lit in blue",
+    heroAlt: "A looping chrome ribbon with luminous glass edges against cobalt blue",
     accent: "#b7c8ff",
     intro:
       "Corez is my own bet: a conversational AI builder that turns plain-language ideas into working websites, apps and games. I founded it and develop it end to end — which keeps every client project I touch grounded in what is actually shippable.",
@@ -72,7 +72,7 @@ export const PROJECTS = [
     tagline: "A 640% lift in account visibility through design + SEO.",
     hero: "/assets/media/hero-office.webp",
     heroSm: "/assets/media/hero-office-sm.webp",
-    heroAlt: "Sculptural yellow office chair on a dark studio stage — Office Inspirations campaign",
+    heroAlt: "A mustard-yellow Noodle lounge chair in a shaft of sunlight against terracotta",
     accent: "#f1b840",
     intro:
       "Office Inspirations had the work but not the attention: strong projects, quiet channels. I joined the marketing team to change that — owning visual direction, content and the website as one system, not three jobs.",
@@ -106,51 +106,8 @@ export const PROJECTS = [
     tools: ["Brand systems", "Social campaigns", "SEO", "UI/UX", "AI-assisted visuals", "Large-format graphics"],
   },
   {
-    slug: "monili-jewellers",
-    n: "03",
-    title: "Monili Jewellers",
-    category: "E-commerce",
-    year: "2024 — 2026",
-    client: "Monili Jewellers",
-    role: "Front-End Developer & UI/UX Designer",
-    tagline: "1,228 products. Two major phases. A luxury platform rebuilt in production code.",
-    hero: "/assets/media/hero-monili.webp",
-    heroSm: "/assets/media/hero-monili-sm.webp",
-    heroAlt: "Monili Jewellers storefront on a phone surrounded by jewellery and luxe accessories",
-    accent: "#2fbda2",
-    intro:
-      "Monili Jewellers is a luxury jewellery house with 1,228 products and an established online storefront. Across two major phases I helped migrate, rebuild and redesign the platform — not as a mockup, but in production code.",
-    impact: [
-      { value: "1,228", label: "Products in the catalogue" },
-      { value: "Two", label: "Major delivery phases" },
-      { value: "Live", label: "Designed and rebuilt in production" },
-    ],
-    sections: [
-      {
-        heading: "The brief",
-        paras: [
-          "A catalogue of 1,228 products needed more than a fresh coat of paint. The storefront had to feel unmistakably luxury while making a deep jewellery catalogue effortless to browse on every screen.",
-        ],
-      },
-      {
-        heading: "What I did",
-        subs: [
-          { title: "Rebuild", text: "Reworked the storefront experience across two phases, from product discovery and category browsing through to the purchase path." },
-          { title: "Craft in production", text: "Designed and developed in production code with Vue.js, Laravel and analytics in place — so the design system could evolve without leaving the live site behind." },
-          { title: "Keep the product centre stage", text: "Held a warm, refined visual system around the jewellery so product imagery leads and the interface stays quiet." },
-        ],
-      },
-    ],
-    facts: [
-      { label: "Role", value: "Front-End Developer & UI/UX Designer" },
-      { label: "Type", value: "Luxury e-commerce · UI/UX · Front-end" },
-      { label: "Stack", value: "Vue.js · Laravel · HTML5/CSS3 · GA4" },
-    ],
-    tools: ["Vue.js", "Laravel", "HTML5", "CSS3", "Figma", "GA4"],
-  },
-  {
     slug: "nordic-home-healthcare",
-    n: "04",
+    n: "03",
     title: "Nordic Home Healthcare",
     category: "Healthcare Web",
     year: "2024",
@@ -159,7 +116,7 @@ export const PROJECTS = [
     tagline: "A rebuilt website and SEO engine in four months.",
     hero: "/assets/media/hero-nordic.webp",
     heroSm: "/assets/media/hero-nordic-sm.webp",
-    heroAlt: "Two smiling Nordic Home Healthcare professionals celebrating with a high five",
+    heroAlt: "A caregiver gently supporting an older adult’s hand by a sunlit window",
     accent: "#8ab7ff",
     intro:
       "Nordic Home Healthcare needed visibility it could measure: a site that worked, content that ranked, and print that recruited. Four months, one designer-marketer, the whole funnel.",
@@ -194,7 +151,7 @@ export const PROJECTS = [
   },
   {
     slug: "jr-design",
-    n: "05",
+    n: "04",
     title: "JR Design",
     category: "Web & SEO",
     year: "2024 — 25",
@@ -203,7 +160,7 @@ export const PROJECTS = [
     tagline: "Website, SEO and social for an interior consultancy.",
     hero: "/assets/media/hero-jr.webp",
     heroSm: "/assets/media/hero-jr-sm.webp",
-    heroAlt: "JR Design website shown across layered interior-design pages",
+    heroAlt: "A sunlit spiral staircase with travertine steps and curved walnut walls",
     accent: "#d5aa7d",
     intro:
       "JR Design, an interior architecture consultancy, needed one person to own the whole digital surface: build the site, keep it fast and updated, grow it through SEO — and design the campaign visuals around it.",
@@ -238,7 +195,7 @@ export const PROJECTS = [
   },
   {
     slug: "sarad-lash-academy",
-    n: "06",
+    n: "05",
     title: "Sarad Lash Academy",
     category: "Social Media",
     year: "2024",
@@ -247,7 +204,7 @@ export const PROJECTS = [
     tagline: "Social media management with weekly analytics.",
     hero: "/assets/media/hero-sarad.webp",
     heroSm: "/assets/media/hero-sarad-sm.webp",
-    heroAlt: "Sarad Lash gold-dot pink bottles arranged on mint",
+    heroAlt: "Close-up of curled lashes and shimmering rose eyeshadow",
     accent: "#ff8bb8",
     intro:
       "Sarad Lash Academy UAE needed consistency: a posting schedule that actually ships, every post optimised, and numbers reported weekly so strategy follows evidence — not vibes.",
@@ -281,54 +238,9 @@ export const PROJECTS = [
     tools: ["Content calendars", "Reels", "Social SEO", "Creative direction", "Analytics"],
     link: { label: "@sarad_lash_academy.uae", href: "https://www.instagram.com/sarad_lash_academy.uae" },
   },
-  {
-    slug: "pno-marinas",
-    n: "07",
-    title: "P&O Marinas",
-    category: "Marine Web",
-    year: "2023 — 2024",
-    client: "P&O Marinas · DP World",
-    role: "Web Designer & Front-End Developer",
-    tagline: "A marina that buried its core service — rebuilt around berth rental and a custom interactive map.",
-    hero: "/assets/media/hero-pno.webp",
-    heroSm: "/assets/media/hero-pno-sm.webp",
-    heroAlt: "P&O Marinas website on a laptop beside the turquoise water of a marina",
-    accent: "#42d5d8",
-    intro:
-      "P&O Marinas had a destination people wanted to reach, but its website made berth rental hard to find. I redesigned the experience around the service that matters most and built a custom interactive map at the centre of it.",
-    impact: [
-      { value: "Berth first", label: "Core service brought to the front" },
-      { value: "Custom", label: "Interactive marina map" },
-      { value: "Responsive", label: "Designed and built across screens" },
-    ],
-    sections: [
-      {
-        heading: "The brief",
-        paras: [
-          "P&O Marinas sits within DP World's marine and leisure world. The existing site led with the scale of the destination but left the core service — berth rental — buried for boat owners.",
-        ],
-      },
-      {
-        heading: "What I did",
-        subs: [
-          { title: "Make berthing findable", text: "Restructured the journey around berth rental so visitors could understand the offer without digging through a destination brochure." },
-          { title: "Map the marina", text: "Designed and built a custom interactive map in SVG that turns the marina layout into a browsable, useful part of the site." },
-          { title: "Design and build", text: "Owned the web design and front-end development in WordPress, working from Figma and Adobe Creative Cloud." },
-        ],
-      },
-    ],
-    facts: [
-      { label: "Role", value: "Web Designer & Front-End Developer" },
-      { label: "Type", value: "Marine & leisure · Web design · Custom SVG" },
-      { label: "Stack", value: "WordPress · Custom SVG · Figma · Adobe CC" },
-    ],
-    tools: ["Web design", "WordPress", "Custom SVG", "Figma", "Adobe Illustrator", "Prototyping"],
-  },
 ];
 
 export const GALLERY = [
-  { file: "althea.webp", title: "Althea", caption: "Campaign direction — warm product still life", tall: false },
-  { file: "nuraya.webp", title: "Nuraya", caption: "Hospitality interface study", tall: false },
   { file: "fleet.webp", title: "Office Inspirations", caption: "Fleet identity and vehicle application", tall: false },
   { file: "jr-campaign.webp", title: "JR Design", caption: "Seasonal social campaign", tall: false },
   { file: "corez-interface.webp", title: "Corez", caption: "Interface studies in motion", tall: false },
@@ -337,11 +249,7 @@ export const GALLERY = [
   { file: "jr-landing.webp", title: "JR Design", caption: "Long-form landing page direction", tall: true },
   { file: "corez-orbit.webp", title: "Corez", caption: "Spatial orbit prototype", tall: false },
   { file: "website-sections.webp", title: "Office Inspirations", caption: "Website sections and layout explorations", tall: false },
-  { file: "vijit-studio.webp", title: "Vijit Pillai Art", caption: "Studio story — gallery chapter", tall: false },
   { file: "corez-interior.webp", title: "Corez", caption: "Interior prompt study", tall: false },
   { file: "nordic-home.webp", title: "Nordic Home Healthcare", caption: "Homepage direction", tall: false },
-  { file: "tip2gether.webp", title: "Tip2Gether", caption: "Welcome flow for a tipping platform", tall: false },
-  { file: "scanphys.webp", title: "Scandinavian Physiotherapy Center", caption: "Website direction, modelled on a desk", tall: false },
   { file: "sarad-insights.webp", title: "Sarad Lash Academy", caption: "Audience insights — weekly reporting", tall: false },
-  { file: "rocky.webp", title: "Rocky Real Estate", caption: "Property listings concept", tall: false },
 ];

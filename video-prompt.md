@@ -2,7 +2,7 @@
 
 **Target:** a new hero background for the portfolio home page — replaces `public/hero-banner-scroll.mp4` + `public/hero-poster.jpg`, rendered behind the four scrubbed headline scenes in `ScrollVideoHero`.
 **Format:** 10.0 s · 16:9 · 24 fps · 3840×2160 master, 1920×1080 delivery · silent · ≤ 4 MB.
-**Written against (read-only):** `app/globals.css`, `app/components/motion/ScrollVideoHero.tsx`, `app/components/motion/FloatingPetals.tsx`, `app/lib/settings-db.ts`, `app/data/heroScenes.ts`, `prisma/scripts/seed-settings.ts`, `app/data/aboutChapters.ts`, `public/hero-poster.jpg`, `public/case-studies/{monili,pno,scanphys,t2g,vijit}.jpg`.
+**Written against (read-only):** `app/globals.css`, `app/components/motion/ScrollVideoHero.tsx`, `app/components/motion/FloatingPetals.tsx`, `app/lib/settings-db.ts`, `app/data/heroScenes.ts`, `prisma/scripts/seed-settings.ts`, `app/data/aboutChapters.ts`, `public/hero-poster.jpg`.
 
 ---
 
@@ -23,7 +23,7 @@
 | Deep violet | `#7C3AED` | numbered labels, active nav |
 | Lilac tints | `#C4B5FD`, `#F5F3FF` | hover fills |
 | Blush (existing hero motif) | `#E0AEC7` | from `FloatingPetals` `hsla(330, 45%, 78%)`; the film now carries it on a paper offcut |
-| Warm paper (case-study tint) | `#EDE8E2` | Monili project theme — optional warmth |
+| Warm paper (case-study tint) | `#EDE8E2` | optional warmth |
 | Cool screen glow (new) | `#C4B5FD` | laptop-screen bloom and blurred artboards; keep under ~5 % of frame |
 
 The accent is near-black, not colour. Violet appears only as a small, deliberate hit. That ratio is the whole palette rule: **graphite and ivory do the work; violet and blush are accents.**
@@ -55,7 +55,7 @@ So a ~9 s hero has historically shipped in **3.3 MB**; the new 10 s file should 
 
 ### 0.5 The outgoing hero and why the direction changes
 
-The current poster is a 3D forest — a laptop on a mossy stump, cherry petals in the air. It is soft and pleasant, but its greens/blues/sky sit outside the zinc-and-violet token system and it reads as stock 3D. The site's own case-study imagery is instead **desk-and-mockup photography** (Monili's jewellery desk, P&O's laptop by the pool, ScanPhys's laptop on a stand, Tip2Gether's phone on a pitch, Vijit's overhead desk).
+The current poster is a 3D forest — a laptop on a mossy stump, cherry petals in the air. It is soft and pleasant, but its greens/blues/sky sit outside the zinc-and-violet token system and it reads as stock 3D.
 
 The new hero keeps that desk language and its paper/ink/swatch vocabulary, and adds **one real human anchor: a graphic designer working at a laptop**. The figure is a man in his early thirties — short dark hair, a close-trimmed beard, thin dark rectangular glasses — seen from behind and slightly left in three-quarter rear profile, over the left shoulder. His head is turned towards the screen, so his jaw and the rim of his glasses catch the lilac glow while the **face is never front-on** to camera; the head and shoulder line stay softly out of focus. He reads as "someone at work", not a portrait or a stock model. That left-rear camera puts the designer and laptop in the right of frame, leaving the left band quiet for the site's headlines. The laptop is a prop: its screen is only a **soft lilac bloom with blurred artboards and mockup shapes**, never a readable interface, so nothing can garble behind the overlaid headlines. It keeps the outgoing hero's **soft depth and blush accent** — the accent now carried by print-shop paper offcuts while the live `FloatingPetals` overlay keeps the blossom motif — and retires the forest. If a human take cannot be made to hold up, the no-person fallback in **§5.3** keeps the same desk, palette and light.
 
@@ -350,7 +350,7 @@ ffmpeg -i "public/hero-banner-scroll.mp4" -vf "crop=iw*0.50:ih*0.50:iw*0.08:ih*0
 - A laptop screen with readable text, UI, browser chrome, code, or design-software logos.
 - The designer drifting into the left band, or the shoulder/laptop sliding across frame between beats.
 - A second person, a clothing change, or the chair/desk warping around the figure.
-- Stock-photo desk: coffee cup, plants, spiral notebook with text, sticky notes — the Vijit flat-lay already uses that look; do not repeat it in the hero.
+- Stock-photo desk: coffee cup, plants, spiral notebook with text, sticky notes.
 - Photoreal forest, moss, stump, or laptop-on-a-stump — that is the outgoing hero.
 - Camera shake, speed ramp, zoom punch, cut, morph/warp, object popping, extra paper offcuts, flower petals.
 - Neon violet, teal-and-orange grade, heavy vignette, HDR glow, lens flare, bokeh balls.

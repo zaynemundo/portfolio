@@ -1,11 +1,13 @@
 import { prisma } from "@/app/lib/prisma";
-import { STATIC_CLIENT_LOGOS, type ClientLogoData } from "@/app/lib/client-logos";
+import type { ClientLogoData } from "@/app/lib/client-logos";
+import { excludedNames } from "./portfolio-exclusions";
 
 export type { ClientLogoData };
-export { STATIC_CLIENT_LOGOS };
 
-export async function getClientLogos(): Promise<ClientLogoData[]> {
-  const rows = await prisma.clientLogo.findMany({ orderBy: { sortOrder: "asc" } });
-  if (rows.length === 0) return STATIC_CLIENT_LOGOS;
-  return rows.map((r) => ({ id: r.id, name: r.name, logoUrl: r.logoUrl }));
+export async function getClientLogos({ includeHidden = false } = {}): Promise<ClientLogoData[]> {
+  return prisma.clientLogo.findMany({
+    where: includeHidden ? {} : { name: { notIn: excludedNames } },
+    orderBy: { sortOrder: "asc" },
+    select: { id: true, name: true, logoUrl: true },
+  });
 }

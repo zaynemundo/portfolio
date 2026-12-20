@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { getPublishedProjectCards } from "@/app/lib/projects-db";
-import { staticProjects } from "@/app/lib/projects-static";
 import { getSiteSettings } from "@/app/lib/settings-db";
 import { getClientLogos } from "@/app/lib/client-logos-db";
 import { ProjectFilterGrid } from "@/app/components/ProjectFilterGrid";
@@ -19,8 +18,7 @@ export const metadata: Metadata = {
 };
 
 export default async function WorkPage() {
-  const dbProjects = await getPublishedProjectCards();
-  const projects = dbProjects.length > 0 ? dbProjects : staticProjects;
+  const projects = await getPublishedProjectCards();
   const { workPageHeading, workPageIntro } = await getSiteSettings();
   const clientLogos = await getClientLogos();
 
@@ -53,7 +51,7 @@ export default async function WorkPage() {
 
       {/* Main Grid Section */}
       <div className="max-w-(--site-max) mx-auto px-6 md:px-10 pt-10 pb-20 md:py-28">
-        <ProjectFilterGrid projects={projects} />
+        {projects.length > 0 ? <ProjectFilterGrid projects={projects} /> : <p>No projects published yet.</p>}
       </div>
 
       {/* Moving Brand Logos Ticker */}

@@ -2,14 +2,13 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { ClientLogoData } from "@/app/lib/client-logos";
-import { STATIC_CLIENT_LOGOS } from "@/app/lib/client-logos";
 import { optimizedImage, SMALL_WIDTHS } from "@/app/lib/image-src";
 
 interface Props {
   brands?: ClientLogoData[];
 }
 
-export function ClientLogos({ brands = STATIC_CLIENT_LOGOS }: Props) {
+export function ClientLogos({ brands = [] }: Props) {
   /* The strip sits at the bottom of the page: its logos load only once it's
      close, so they never compete with the page's main picture. They then
      all load together, so none changes width mid-scroll. */
