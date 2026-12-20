@@ -2148,9 +2148,6 @@ function endIntro({ skipped = false } = {}) {
     state.introCleanup();
     state.introCleanup = null;
   }
-  try {
-    localStorage.setItem("zm-intro-seen", "1");
-  } catch (error) {}
   finishLoader();
   startSiteEntrance({ skipDeck: skipped });
 }

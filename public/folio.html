@@ -45,9 +45,10 @@
       (function () {
         try {
           var mode = new URLSearchParams(location.search).get("intro");
-          var seen = localStorage.getItem("zm-intro-seen") === "1";
           var calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-          if (mode === "0" || calm || (seen && mode !== "1")) {
+          // Play the full opening on every page load and refresh. Only an
+          // explicit ?intro=0 bypass or reduced-motion preference skips it.
+          if (mode === "0" || calm) {
             document.documentElement.classList.add("intro-skip");
           }
         } catch (e) {}
