@@ -89,6 +89,68 @@ function mobileDock(route) {
     </nav>`;
 }
 
+/* The sound indicator is two lines with a heartbeat. They stay gently wavy
+   between a quick "lub-dub" pair of pulses, swelling until they cross each
+   other. There is no ladder or rung—just the two lines. */
+function buildSoundMark() {
+  const centerY = 8;
+  const frequency = Math.PI / 10;
+  const baseOffset = 1.3;
+  const restAmplitude = 0.65;
+  const peakAmplitude = 4.3;
+  const edges = [1, 6, 11, 16, 21, 26, 31];
+  const fmt = (value) => value.toFixed(2);
+  const wrap = (value) => ((value + 0.5) % 1 + 1) % 1 - 0.5;
+  const beat = (time, center, width, weight) =>
+    weight * Math.exp(-Math.pow(wrap(time - center) / width, 2));
+  const amplitudeAt = (time) => {
+    const pulse = Math.min(1, beat(time, 0.035, 0.045, 1) + beat(time, 0.205, 0.06, 0.62));
+    return restAmplitude + (peakAmplitude - restAmplitude) * pulse;
+  };
+  const yAt = (x, time, side) => {
+    const phase = time * Math.PI * 2;
+    const wave = amplitudeAt(time) * Math.sin(phase + frequency * x);
+    return centerY + side * (baseOffset + wave);
+  };
+  const slopeAt = (x, time, side) => {
+    const phase = time * Math.PI * 2;
+    return side * amplitudeAt(time) * frequency * Math.cos(phase + frequency * x);
+  };
+
+  const strandPath = (time, side) => {
+    let d = `M${fmt(edges[0])} ${fmt(yAt(edges[0], time, side))}`;
+    for (let i = 0; i < edges.length - 1; i++) {
+      const x0 = edges[i];
+      const x1 = edges[i + 1];
+      const step = (x1 - x0) / 3;
+      const y0 = yAt(x0, time, side);
+      const y1 = yAt(x1, time, side);
+      const c1 = y0 + slopeAt(x0, time, side) * step;
+      const c2 = y1 - slopeAt(x1, time, side) * step;
+      d += ` C${fmt(x0 + step)} ${fmt(c1)} ${fmt(x1 - step)} ${fmt(c2)} ${fmt(x1)} ${fmt(y1)}`;
+    }
+    return d;
+  };
+
+  const frames = Array.from({ length: 32 }, (_, i) => i / 32);
+  const animate = (side) => {
+    const values = frames.map((time) => strandPath(time, side)).join(";");
+    return `<animate attributeName="d" dur="1.15s" repeatCount="indefinite" calcMode="linear" values="${values}"/>`;
+  };
+
+  return `<span class="sound-mark" aria-hidden="true">
+          <svg class="sound-mark__icon" viewBox="0 0 32 16" focusable="false">
+            <g class="sound-mark__rest"><path d="M7 6.7H25M7 9.3H25"/></g>
+            <g class="sound-mark__beat">
+              <path class="sound-mark__strand" d="${strandPath(0, 1)}">${animate(1)}</path>
+              <path class="sound-mark__strand" d="${strandPath(0, -1)}">${animate(-1)}</path>
+            </g>
+          </svg>
+        </span>`;
+}
+
+const SOUND_MARK = buildSoundMark();
+
 function leftControls() {
   return `
     <div class="left-controls">
@@ -96,7 +158,7 @@ function leftControls() {
         <span class="invert-arm" aria-hidden="true"><i></i></span><span class="control-label">Invert color</span>
       </button>
       <button class="text-control" type="button" data-sound aria-label="Toggle music" aria-pressed="${state.soundOn}">
-        <span class="control-label">Sound:</span><span class="sound-mark" aria-hidden="true"></span>
+        <span class="control-label">Sound:</span>${SOUND_MARK}
       </button>
     </div>`;
 }
@@ -1161,6 +1223,19 @@ function syncControls() {
     el.setAttribute("aria-pressed", String(state.soundOn));
     el.setAttribute("aria-label", state.soundOn ? "Turn music off" : "Turn music on");
   });
+  syncSoundMotion();
+}
+
+function syncSoundMotion() {
+  document.querySelectorAll(".sound-mark__icon").forEach((svg) => {
+    if (typeof svg.pauseAnimations !== "function") return;
+    if (state.soundOn && !reduceMotion.matches) {
+      svg.unpauseAnimations();
+    } else {
+      svg.pauseAnimations();
+      if (reduceMotion.matches) svg.setCurrentTime(0);
+    }
+  });
 }
 
 /* The reference folio is light during local daytime and dark at night. A
@@ -1658,6 +1733,7 @@ function bindGlobalEvents() {
   });
 
   reduceMotion.addEventListener?.("change", () => {
+    syncSoundMotion();
     if (state.route === "home") resetAutoAdvance();
   });
 }

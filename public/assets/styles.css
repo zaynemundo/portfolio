@@ -785,40 +785,50 @@ html[data-invert="on"] .panel-left:not(.panel-left--project) {
 
 .sound-mark {
   position: relative;
-  display: inline-block;
-  width: 17px;
-  height: 10px;
-  overflow: hidden;
+  display: inline-flex;
+  flex: none;
+  width: 28px;
+  height: 14px;
 }
 
-.sound-mark::before,
-.sound-mark::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  width: 15px;
-  height: 1px;
-  background: currentColor;
-  transform-origin: left center;
-  transition: transform 0.25s ease;
+.sound-mark__icon {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
 }
 
-.sound-mark::before {
-  top: 2px;
-  transform: rotate(12deg);
+.sound-mark__rest,
+.sound-mark__beat {
+  transition: opacity 0.22s ease;
 }
 
-.sound-mark::after {
-  bottom: 1px;
-  transform: rotate(-15deg);
+.sound-mark__beat {
+  opacity: 0;
 }
 
-.text-control[aria-pressed="false"] .sound-mark::before {
-  transform: translateY(3px) rotate(0deg);
+.text-control[aria-pressed="true"] .sound-mark__rest {
+  opacity: 0;
 }
 
-.text-control[aria-pressed="false"] .sound-mark::after {
-  transform: translateY(-3px) rotate(0deg);
+.text-control[aria-pressed="true"] .sound-mark__beat {
+  opacity: 1;
+}
+
+.sound-mark__rest path,
+.sound-mark__strand {
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.sound-mark__rest path {
+  stroke-width: 1.3;
+}
+
+.sound-mark__strand {
+  stroke-width: 1.35;
 }
 
 /* ── Orbit clock ──────────────────────────────────────────────────────────── */
