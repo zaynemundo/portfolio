@@ -766,7 +766,7 @@ html[data-invert="on"] .panel-left:not(.panel-left--project) {
 .invert-arm {
   position: absolute;
   top: 8px;
-  left: 5px;
+  left: 3.7px;
   width: 0;
   height: 0;
   pointer-events: none;
@@ -781,14 +781,6 @@ html[data-invert="on"] .panel-left:not(.panel-left--project) {
   height: 5px;
   border-radius: 50%;
   background: currentColor;
-}
-
-html:not([data-invert="on"]) .invert-arm {
-  transform: rotate(-180deg);
-}
-
-html.is-theme-switch .invert-arm {
-  transition: none;
 }
 
 .sound-mark {
@@ -3430,10 +3422,10 @@ html.is-theme-switch .invert-arm {
   }
 }
 
-/* ── Theme switch: additive cross-fade, with the invert dot anchored ─────── */
+/* ── Theme switch: three-second circular ripple reveal from the switch ───── */
 
 ::view-transition-group(root) {
-  animation-duration: 0.5s;
+  animation-duration: 3s;
 }
 
 html.is-theme-switch::view-transition-image-pair(root) {
@@ -3442,35 +3434,28 @@ html.is-theme-switch::view-transition-image-pair(root) {
 
 html.is-theme-switch::view-transition-old(root),
 html.is-theme-switch::view-transition-new(root) {
-  animation-duration: 0.5s;
-  animation-timing-function: ease;
+  animation-duration: 3s;
+  animation-timing-function: linear;
   animation-fill-mode: both;
-  mix-blend-mode: plus-lighter;
+  mix-blend-mode: normal;
 }
 
 html.is-theme-switch::view-transition-old(root) {
-  animation-name: theme-switch-out;
+  animation-name: none;
 }
 
 html.is-theme-switch::view-transition-new(root) {
-  animation-name: theme-switch-in;
+  animation-name: theme-ripple-reveal;
+  clip-path: circle(0 at var(--theme-ripple-x, 50vw) var(--theme-ripple-y, 50vh));
 }
 
-html.is-theme-switch::view-transition-group(invert-dot) {
-  animation-duration: 0.5s;
-  animation-timing-function: ease;
-}
-
-@keyframes theme-switch-out {
-  to { opacity: 0; }
-}
-
-@keyframes theme-switch-in {
-  from { opacity: 0; }
-}
-
-html.is-theme-switch .invert-arm {
-  view-transition-name: invert-dot;
+@keyframes theme-ripple-reveal {
+  0% {
+    clip-path: circle(0 at var(--theme-ripple-x, 50vw) var(--theme-ripple-y, 50vh));
+  }
+  100% {
+    clip-path: circle(var(--theme-ripple-radius, 150vmax) at var(--theme-ripple-x, 50vw) var(--theme-ripple-y, 50vh));
+  }
 }
 
 html.is-theme-switch body,

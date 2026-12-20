@@ -1198,23 +1198,56 @@ function commitTheme(light) {
   if (!root.classList.contains("is-theme-switch")) refreshCursorMode();
 }
 
-/* View Transitions cross-fade the old and new theme palettes through
-   plus-lighter, while the small switch dot stays anchored via view-transition-name. */
-function runThemeTransition(update) {
+/* A circular View Transition reveals the new palette out from the switch
+   click over three seconds. Keyboard clicks and automatic day/night changes
+   start from the control or the middle of the viewport instead. */
+function themeRippleGeometry(event = null) {
+  const control =
+    event?.target?.closest?.("button[data-invert]") ||
+    document.querySelector(".left-controls button[data-invert], .mobile-dock button[data-invert]");
+  const rect = control?.getBoundingClientRect?.();
+  const hasPointer = Boolean(event && event.detail > 0 && Number.isFinite(event.clientX) && Number.isFinite(event.clientY));
+  const x = hasPointer ? event.clientX : rect ? rect.left + rect.width / 2 : window.innerWidth / 2;
+  const y = hasPointer ? event.clientY : rect ? rect.top + rect.height / 2 : window.innerHeight / 2;
+  const radius = Math.ceil(Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y))) + 24;
+  return { x, y, radius };
+}
+
+let themeTransitionRun = 0;
+
+function runThemeTransition(update, origin = null) {
   if (reduceMotion.matches || typeof document.startViewTransition !== "function") {
     update();
     return;
   }
+  const point = origin || {
+    x: window.innerWidth / 2,
+    y: window.innerHeight / 2,
+    radius: Math.ceil(Math.hypot(window.innerWidth / 2, window.innerHeight / 2)) + 24,
+  };
+  root.style.setProperty("--theme-ripple-x", `${Math.round(point.x)}px`);
+  root.style.setProperty("--theme-ripple-y", `${Math.round(point.y)}px`);
+  root.style.setProperty("--theme-ripple-radius", `${Math.round(point.radius)}px`);
+  const run = ++themeTransitionRun;
   root.classList.add("is-theme-switch");
   try {
     const transition = document.startViewTransition(update);
     const cleanup = () => {
+      if (run !== themeTransitionRun) return;
       root.classList.remove("is-theme-switch");
+      root.style.removeProperty("--theme-ripple-x");
+      root.style.removeProperty("--theme-ripple-y");
+      root.style.removeProperty("--theme-ripple-radius");
       refreshCursorMode();
     };
     transition.finished.then(cleanup, cleanup);
   } catch (error) {
-    root.classList.remove("is-theme-switch");
+    if (run === themeTransitionRun) {
+      root.classList.remove("is-theme-switch");
+      root.style.removeProperty("--theme-ripple-x");
+      root.style.removeProperty("--theme-ripple-y");
+      root.style.removeProperty("--theme-ripple-radius");
+    }
     update();
   }
 }
@@ -1259,7 +1292,7 @@ function startThemeClock() {
   }, wait);
 }
 
-function toggleInvert() {
+function toggleInvert(event = null) {
   const next = !state.inverted;
   const followsClock = next === prefersLightTheme();
   try {
@@ -1271,7 +1304,7 @@ function toggleInvert() {
       window.localStorage.setItem("zm-invert-until", String(nextThemeBoundary()));
     }
   } catch (error) {}
-  runThemeTransition(() => commitTheme(next));
+  runThemeTransition(() => commitTheme(next), themeRippleGeometry(event));
   startThemeClock();
 }
 
@@ -1562,7 +1595,7 @@ function bindGlobalEvents() {
     }
     const invert = event.target.closest?.("button[data-invert]");
     if (invert) {
-      toggleInvert();
+      toggleInvert(event);
       return;
     }
     const sound = event.target.closest?.("[data-sound]");
