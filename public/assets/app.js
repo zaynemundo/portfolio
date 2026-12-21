@@ -1,3 +1,4 @@
+import { modelViewer, setupModelViewer } from "./project-view.js";
 import { PROFILE, PROJECTS, GALLERY } from "./data.js";
 
 const app = document.getElementById("app");
@@ -994,6 +995,16 @@ function renderPlayground() {
 
 /* ── Project detail ──────────────────────────────────────────────────────── */
 
+function projectArt(item, featured = false) {
+  return `
+    <figure class="project-art${featured ? " project-hero" : ""}">
+      <button type="button" class="project-art__open" data-artwork="${escapeHtml(item.caption)}" aria-label="Enlarge ${escapeHtml(item.caption)}">
+        <img src="${escapeHtml(item.src)}" width="${item.width}" height="${item.height}" alt="${escapeHtml(item.alt)}" ${featured ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">
+      </button>
+      <figcaption>${escapeHtml(item.caption)}</figcaption>
+    </figure>`;
+}
+
 function renderProject(project) {
   const idx = PROJECTS.findIndex((p) => p.slug === project.slug);
   const next = PROJECTS[(idx + 1) % PROJECTS.length];
@@ -1006,10 +1017,10 @@ function renderProject(project) {
           <p>${escapeHtml(project.tagline)}</p>
         </div>
         <div class="project-info-divider" aria-hidden="true"></div>
-        <div class="pl-project-row">
+        ${project.year ? `<div class="pl-project-row">
           <span class="pl-project-label">Year</span>
           <p>${escapeHtml(project.year)}</p>
-        </div>
+        </div>` : ""}
         <div class="pl-project-row">
           <span class="pl-project-label">Category</span>
           <p>${escapeHtml(project.category)}</p>
@@ -1028,36 +1039,36 @@ function renderProject(project) {
     .map(
       (section, i) => `
       <section class="project-section">
-        <h2 class="project-section__label">${pad2(i + 1)} / ${escapeHtml(section.heading)}</h2>
+        <div class="project-section__label">${pad2(i + 1)} / ${escapeHtml(section.label)}</div>
         <div>
           <h2>${escapeHtml(section.heading)}</h2>
-          ${(section.paras || []).map((p) => `<p>${escapeHtml(p)}</p>`).join("")}
-          ${section.subs ? `<div class="project-subs">${section.subs.map((sub) => `<div class="project-sub"><h3>${escapeHtml(sub.title)}</h3><p>${escapeHtml(sub.text)}</p></div>`).join("")}</div>` : ""}
+          <p>${escapeHtml(section.text)}</p>
         </div>
+        ${section.images ? `<div class="project-images">${section.images.map((item) => projectArt(item)).join("")}</div>` : ""}
       </section>`,
     )
     .join("");
   const right = `
     <div class="page-scroll">
       <article class="project-page" style="--project-accent:${project.accent}">
-        <figure class="project-hero-full">
-          <img src="${project.hero}" srcset="${project.heroSm} 640w, ${project.hero} 1200w" sizes="(max-width: 900px) 100vw, 58vw" width="1200" height="1500" alt="${escapeHtml(project.heroAlt)}" fetchpriority="high" decoding="async">
-        </figure>
         <header class="project-mobile-head">
           <a class="project-back" href="/">← Back to selected work</a>
           <div class="project-meta-top">
             <span class="accent">${project.n} / ${escapeHtml(project.category)}</span>
-            <span>${escapeHtml(project.year)}</span>
+            ${project.year ? `<span>${escapeHtml(project.year)}</span>` : ""}
             <span>${escapeHtml(project.client)}</span>
           </div>
           <h1>${escapeHtml(project.title)}</h1>
           <p class="project-tagline">${escapeHtml(project.tagline)}</p>
         </header>
         <div class="project-body">
-          <p class="project-intro">${escapeHtml(project.intro)}</p>
-          <div class="project-impact">
-            ${project.impact.map((item) => `<div class="project-impact__item"><strong>${escapeHtml(item.value)}</strong><span>${escapeHtml(item.label)}</span></div>`).join("")}
+          <div class="project-hero-full">
+            ${project.models ? modelViewer(project, escapeHtml) : projectArt(project.feature, true)}
           </div>
+          <p class="project-intro">${escapeHtml(project.intro)}</p>
+          ${project.impact ? `<div class="project-impact">
+            ${project.impact.map((item) => `<div class="project-impact__item"><strong>${escapeHtml(item.value)}</strong><span>${escapeHtml(item.label)}</span></div>`).join("")}
+          </div>` : ""}
           <div class="project-story">${sections}</div>
           <div class="project-details">
             <h2 class="project-section__label">Project details</h2>
@@ -1180,6 +1191,9 @@ function renderRoute({ focus = false } = {}) {
     setMeta("Playground — Zayne Mundo", "Offcuts, alternate directions and visual notes from Zayne Mundo's studio.");
   } else if (state.route === "project") {
     app.innerHTML = renderProject(resolved.project);
+    if (resolved.project.models) {
+      state.routeMotionCleanup.push(setupModelViewer(app.querySelector(".model-viewer"), resolved.project.models));
+    }
     setMeta(`${resolved.project.title} — Zayne Mundo`, resolved.project.intro);
   } else {
     app.innerHTML = renderNotFound();
@@ -1468,11 +1482,12 @@ function toggleSound() {
 
 function openLightbox(index, trigger = null) {
   const lightbox = document.getElementById("lightbox");
-  const item = GALLERY[index];
+  const artwork = trigger?.dataset.artwork;
+  const item = artwork ? { title: projectBySlug(state.slug).title, caption: artwork } : GALLERY[index];
   if (!lightbox || !item) return;
   window.clearTimeout(state.lightboxCloseTimer);
   state.lastFocused = document.activeElement;
-  const source = trigger?.closest?.(".gallery-item") || document.querySelector(`.gallery-item[data-gallery-index="${index}"]`);
+  const source = trigger || document.querySelector(`.gallery-item[data-gallery-index="${index}"]`);
   state.lightboxTrigger = source;
   const sourceImage = source?.querySelector("img");
   const first = sourceImage?.getBoundingClientRect();
@@ -1480,8 +1495,21 @@ function openLightbox(index, trigger = null) {
   const figure = lightbox.querySelector(".lightbox__figure");
   const closeButton = lightbox.querySelector("[data-lightbox-close]");
   const wasHidden = lightbox.hidden;
-  image.src = `/assets/gallery/${item.file}`;
-  image.alt = `${item.title} — ${item.caption}`;
+  image.src = sourceImage.src;
+  image.alt = sourceImage.alt;
+  lightbox.setAttribute("aria-label", `${item.title} image viewer`);
+  if (artwork) {
+    const zoom = document.createElement("button");
+    zoom.type = "button";
+    zoom.className = "lightbox__close lightbox__zoom";
+    zoom.textContent = "Zoom in +";
+    zoom.addEventListener("click", () => {
+      const enlarged = lightbox.classList.toggle("is-zoomed");
+      zoom.textContent = enlarged ? "Fit image −" : "Zoom in +";
+      lightbox.scrollTo(0, 0);
+    });
+    lightbox.prepend(zoom);
+  }
   document.getElementById("lightboxTitle").textContent = item.title;
   document.getElementById("lightboxCaption").textContent = item.caption;
   image.style.visibility = "hidden";
@@ -1528,6 +1556,8 @@ function openLightbox(index, trigger = null) {
 function closeLightbox(restoreFocus = true, animated = restoreFocus) {
   const lightbox = document.getElementById("lightbox");
   if (!lightbox || lightbox.hidden) return;
+  lightbox.querySelector(".lightbox__zoom")?.remove();
+  lightbox.classList.remove("is-zoomed");
   window.clearTimeout(state.lightboxCloseTimer);
   const image = document.getElementById("lightboxImage");
   const trigger = state.lightboxTrigger;
@@ -1573,11 +1603,12 @@ function closeLightbox(restoreFocus = true, animated = restoreFocus) {
 function cursorModeFor(target) {
   if (!target || typeof target.closest !== "function") return ["", ""];
   const lightbox = document.getElementById("lightbox");
+  if (target.closest(".lightbox__zoom")) return ["hover", ""];
   if (lightbox && !lightbox.hidden && target.closest("#lightbox")) return ["close", "Close"];
   if (target.closest("button[data-invert]")) return ["invert", state.inverted ? "Light" : "Dark"];
   if (target.closest("[data-sound]")) return ["sound", state.soundOn ? "On" : "Off"];
   if (target.closest(".project-close")) return ["close", "Close"];
-  if (target.closest(".gallery-item")) return ["focus", "Focus"];
+  if (target.closest(".gallery-item, [data-artwork]")) return ["focus", "Focus"];
   if (target.closest(".about-portrait.is-cloth-ready")) return ["drag", "Drag"];
   if (target.closest(".route-home .hero-slide.is-active, .route-home .carousel, .route-home .project-overlay")) {
     return ["see", "See details"];
@@ -1663,7 +1694,7 @@ function bindGlobalEvents() {
       closeLightbox();
       return;
     }
-    const galleryItem = event.target.closest?.("[data-gallery-index]");
+    const galleryItem = event.target.closest?.("[data-gallery-index], [data-artwork]");
     if (galleryItem) {
       openLightbox(Number(galleryItem.dataset.galleryIndex), galleryItem);
       return;
@@ -1706,7 +1737,9 @@ function bindGlobalEvents() {
       }
       if (event.key === "Tab") {
         event.preventDefault();
-        lightbox.querySelector("[data-lightbox-close]")?.focus();
+        const close = lightbox.querySelector("[data-lightbox-close]");
+        const zoom = lightbox.querySelector(".lightbox__zoom");
+        (zoom && document.activeElement === close ? zoom : close)?.focus();
       }
       return;
     }
