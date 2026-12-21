@@ -1517,10 +1517,10 @@ html[data-invert="on"] .panel-left:not(.panel-left--project) {
 
 .about-portrait {
   position: relative;
-  width: min(100%, 314px);
+  width: 100%;
   margin: 33px 0 0;
   overflow: hidden;
-  border-radius: 20px;
+  border-radius: 3px;
   background: var(--panel-2);
 }
 
@@ -1528,8 +1528,6 @@ html[data-invert="on"] .panel-left:not(.panel-left--project) {
   display: block;
   width: 100%;
   height: auto;
-  aspect-ratio: 3 / 4;
-  object-fit: cover;
   transition: opacity 0.3s ease;
 }
 
@@ -2616,9 +2614,7 @@ html[data-invert="on"] .panel-left:not(.panel-left--project) {
   }
 
   .about-portrait {
-    width: min(78vw, 292px);
     margin-top: 28px;
-    border-radius: 16px;
   }
 
   .experience-item {

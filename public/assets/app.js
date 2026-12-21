@@ -906,7 +906,7 @@ function renderAbout() {
             <p>Hi, I'm Zayne — a graphic designer and web developer based in Dubai. I design the visual side of a brand: identities, 2D illustration, mockups and social campaigns. Then I build the websites that hold it together.</p>
             <p>I'm currently a graphic designer at Office Inspirations and the founder of Corez.pro. My work sits where visual craft meets measurable growth: understand the audience, design for the platform the work will live on, then follow the analytics so the work earns attention.</p>
             <figure class="about-portrait">
-              <img src="/assets/media/zayne-portrait.webp" width="900" height="1200" alt="Zayne Mundo, graphic designer and web developer, smiling with her chin resting on her hands" loading="lazy" decoding="async">
+              <img src="/portrait.jpg" width="1600" height="1066" alt="Black-and-white portrait of Zayne Mundo wearing glasses and looking to the right" loading="lazy" decoding="async">
               <canvas class="about-cloth" aria-hidden="true"></canvas>
             </figure>
           </div>
