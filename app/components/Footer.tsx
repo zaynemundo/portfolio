@@ -17,7 +17,7 @@ const contact = [
   { label: "Call", href: "tel:+971508059968" },
 ];
 
-export function Footer() {
+export function Footer({ linkedinUrl }: { linkedinUrl?: string }) {
   const scrollToTop = () => window.scrollTo({ top: 0, behavior: "smooth" });
 
   return (
@@ -33,8 +33,8 @@ export function Footer() {
                 zayne<span className="text-brand">.</span>
               </a>
               <p className="mt-4 max-w-xs text-sm leading-relaxed text-ink-soft">
-                Graphic designer &amp; web developer in Dubai. Brand visuals, 2D illustration,
-                mockups, and websites that move numbers.
+                Graphic designer &amp; web developer in Dubai. Brand visuals, campaigns,
+                websites and print that move numbers.
               </p>
             </div>
             <span className="site-mono text-ink-soft">Dubai, United Arab Emirates</span>
@@ -78,6 +78,16 @@ export function Footer() {
                 {item.label}
               </a>
             ))}
+            {linkedinUrl && (
+              <a
+                href={linkedinUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-fit text-sm text-ink transition-colors hover:text-brand"
+              >
+                LinkedIn
+              </a>
+            )}
             <a
               href="/docs/zayne-mundo-cv.pdf"
               download

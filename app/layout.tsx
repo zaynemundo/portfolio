@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import localFont from "next/font/local";
 import { cookies } from "next/headers";
@@ -38,6 +38,13 @@ const ibmPlexMono = localFont({
    theme itself is rendered from the cookie on the server, so there is no
    flash and no hydration mismatch. */
 const THEME_INIT = `(function(){try{document.documentElement.classList.add('js-site-reveal-ready')}catch(e){}})();`;
+
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f5efff" },
+    { media: "(prefers-color-scheme: dark)", color: "#101014" },
+  ],
+};
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),

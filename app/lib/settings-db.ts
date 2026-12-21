@@ -37,7 +37,7 @@ const DEFAULTS: SiteSettingsData = {
   jobTitle: "Graphic Designer & Web Developer",
   email: "zayne.mayo@gmail.com",
   phone: "+971 50 805 9968",
-  linkedinUrl: "",
+  linkedinUrl: "https://linkedin.com/in/zayne-mundo",
   githubUrl: "",
   resumeUrl: "/docs/zayne-mundo-cv.pdf",
   portfolioPdfUrl: "",

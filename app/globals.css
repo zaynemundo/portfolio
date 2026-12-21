@@ -422,6 +422,7 @@ body {
    ═══════════════════════════════════════════════════════════════════════════ */
 
 :root {
+  color-scheme: light;
   --site-bg: #f5efff;
   --site-bg-2: #ece2ff;
   --site-ink: #2a1647;
@@ -437,13 +438,16 @@ body {
   --site-radius: 1.5rem;
 }
 
+/* Dark theme: a touch of plum in the near-blacks so surfaces read as
+   layered rather than flat grey, with a soft violet lift for accents. */
 :root[data-theme="dark"] {
-  --site-bg: #121212;
-  --site-bg-2: #1b1526;
-  --site-ink: #f5f0ff;
-  --site-ink-soft: #a3a6c1;
-  --site-card: #181818;
-  --site-line: #30343f;
+  color-scheme: dark;
+  --site-bg: #101014;
+  --site-bg-2: #16121e;
+  --site-ink: #f6f1ff;
+  --site-ink-soft: #aea9c2;
+  --site-card: #19171f;
+  --site-line: #2c2736;
   --site-glow: #c4b5fd;
   --site-blush: #e0aec7;
 }
@@ -587,10 +591,11 @@ button:hover .site-arrow { transform: translate(3px, -3px); }
 
 :root[data-theme="dark"] .site-hero-canvas {
   background:
-    radial-gradient(60% 55% at 78% 18%, rgba(139, 92, 246, 0.28) 0%, rgba(18, 18, 18, 0) 60%),
-    radial-gradient(50% 60% at 22% 88%, rgba(224, 174, 199, 0.12) 0%, rgba(18, 18, 18, 0) 65%),
-    radial-gradient(70% 70% at 50% 110%, rgba(113, 20, 255, 0.22) 0%, rgba(18, 18, 18, 0) 60%),
-    linear-gradient(180deg, #14101d 0%, #121212 60%, #0f0b16 100%);
+    radial-gradient(55% 50% at 80% 14%, rgba(139, 92, 246, 0.30) 0%, rgba(16, 16, 20, 0) 62%),
+    radial-gradient(45% 55% at 18% 92%, rgba(224, 174, 199, 0.13) 0%, rgba(16, 16, 20, 0) 66%),
+    radial-gradient(75% 75% at 52% 112%, rgba(113, 20, 255, 0.26) 0%, rgba(16, 16, 20, 0) 62%),
+    radial-gradient(40% 40% at 8% 8%, rgba(144, 71, 255, 0.10) 0%, rgba(16, 16, 20, 0) 70%),
+    linear-gradient(180deg, #14101c 0%, #101014 58%, #0c0912 100%);
 }
 
 .site-grid-overlay {
@@ -615,12 +620,36 @@ button:hover .site-arrow { transform: translate(3px, -3px); }
   .js-site-reveal-ready .site-reveal.is-visible { opacity: 1; transform: none; }
 }
 
-/* Numbers card: the italic accent must stay readable on the inverted panel
-   in both themes (light panel in dark mode needs the darker violet). */
+/* ── Numbers panel ──────────────────────────────────────────────────────
+   Light theme: an inverted ink panel. Dark theme: a deep violet plasma card
+   instead of a bright white block, with its own elevated border + glow. */
+.site-numbers {
+  background: var(--site-ink);
+  color: var(--site-bg);
+}
+
+.site-numbers .site-numbers-muted {
+  opacity: 0.62;
+}
+
+.site-numbers > dl {
+  border-color: color-mix(in srgb, currentColor 16%, transparent);
+}
+
 .site-numbers .site-display em {
   color: #e9d5ff;
 }
 
+:root[data-theme="dark"] .site-numbers {
+  background:
+    radial-gradient(85% 130% at 82% 0%, rgba(144, 71, 255, 0.30) 0%, rgba(20, 15, 30, 0) 58%),
+    radial-gradient(70% 95% at 0% 100%, rgba(224, 174, 199, 0.10) 0%, rgba(20, 15, 30, 0) 60%),
+    linear-gradient(135deg, #1b1329 0%, #241543 52%, #120d1c 100%);
+  color: #f6f1ff;
+  border: 1px solid color-mix(in srgb, #c4b5fd 16%, transparent);
+  box-shadow: 0 50px 110px -60px rgba(144, 71, 255, 0.55);
+}
+
 :root[data-theme="dark"] .site-numbers .site-display em {
-  color: var(--site-primary);
+  color: #c4b5fd;
 }

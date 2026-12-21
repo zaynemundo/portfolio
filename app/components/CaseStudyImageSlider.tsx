@@ -7,6 +7,8 @@ export interface SliderImage {
   label: string;
   alt: string;
   src?: string;
+  /** Outbound link for this slide (e.g. a live build made with the product). */
+  href?: string;
 }
 
 interface Props {
@@ -170,12 +172,28 @@ export function CaseStudyImageSlider({
               className="snap-center flex-shrink-0 relative"
               style={{ width: "clamp(300px, 76vw, 920px)" }}
             >
-              {/* Pill label — inset in the top-left corner of the slide */}
-              <div
-                className="absolute left-4 top-4 z-10 px-3 py-1.5 rounded-full bg-zinc-900/90 backdrop-blur-sm text-white text-[11px] font-mono font-medium whitespace-nowrap pointer-events-none select-none"
-              >
-                {img.label}
-              </div>
+              {/* Pill label — a link when the slide points at a live build */}
+              {img.href ? (
+                <a
+                  href={img.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="absolute left-4 top-4 z-10 flex items-center gap-1.5 rounded-full bg-zinc-900/90 px-3 py-1.5 text-[11px] font-mono font-medium whitespace-nowrap text-white backdrop-blur-sm transition-colors duration-150 hover:bg-zinc-700 select-none"
+                  onPointerDown={(e) => e.stopPropagation()}
+                  aria-label={`Open ${img.label} in a new tab`}
+                >
+                  {img.label}
+                  <svg width="10" height="10" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                    <path d="M3 9L9 3M9 3H4.2M9 3v4.8" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                </a>
+              ) : (
+                <div
+                  className="absolute left-4 top-4 z-10 px-3 py-1.5 rounded-full bg-zinc-900/90 backdrop-blur-sm text-white text-[11px] font-mono font-medium whitespace-nowrap pointer-events-none select-none"
+                >
+                  {img.label}
+                </div>
+              )}
 
               {/* Image */}
               <div

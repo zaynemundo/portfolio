@@ -5,7 +5,7 @@ import { PageViewTracker } from "@/app/components/PageViewTracker";
 import { ImageProtection } from "@/app/components/ImageProtection";
 
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
-  const { resumeUrl } = await getSiteSettings();
+  const { resumeUrl, linkedinUrl } = await getSiteSettings();
 
   return (
     <>
@@ -14,7 +14,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       <main id="main" tabIndex={-1}>
         {children}
       </main>
-      <Footer />
+      <Footer linkedinUrl={linkedinUrl} />
       <PageViewTracker />
       <ImageProtection />
     </>

@@ -87,6 +87,7 @@ export default async function Home() {
         email={settings.email}
         phone={settings.phone}
         cvPath={settings.resumeUrl}
+        linkedinUrl={settings.linkedinUrl}
       />
       <HomeAsciiIntro />
     </>

@@ -31,14 +31,29 @@ const DEFAULT_THEME = { bg: "#f4f4f5", dark: false };
 /* Images only show where one has been uploaded: no placeholder frames, and
    no borrowing a gallery screenshot for an empty slot. */
 function buildSlides(project: Project): SliderImage[] {
-  const all = (project.images ?? []).map((src, i) => ({ src, caption: project.imageLabels?.[i] || undefined, alt: project.imageAlts?.[i] }));
+  const all = (project.images ?? []).map((src, i) => ({
+    src,
+    caption: project.imageLabels?.[i] || undefined,
+    alt: project.imageAlts?.[i],
+    href: project.imageHrefs?.[i] || undefined,
+  }));
   // The first screenshot is the cover: the thumbnail on the Work page and the
   // picture in the hero above. The gallery carries on from the second.
   const shown = all.slice(1);
-  return shown.map(({ src, caption, alt }, i) => {
+  return shown.map(({ src, caption, alt, href }, i) => {
     const label = caption ?? `Screen ${i + 1}`;
-    return { src, label, alt: alt || `${project.name} — ${label}` };
+    return { src, label, alt: alt || `${project.name} — ${label}`, href };
   });
+}
+
+/** Slides that point at a live build — shown as a link strip under the gallery. */
+function buildExampleLinks(project: Project) {
+  return (project.images ?? [])
+    .map((_, i) => ({
+      label: project.imageLabels?.[i] || `Example ${i + 1}`,
+      href: project.imageHrefs?.[i] || undefined,
+    }))
+    .filter((link): link is { label: string; href: string } => Boolean(link.href));
 }
 
 /** Columns for a row of result tiles, by how many figures the group has. */
@@ -157,6 +172,7 @@ export default async function CaseStudyPage({ params }: Props) {
 
   const theme = { ...DEFAULT_THEME, ...(project.theme ?? {}) };
   const images = buildSlides(project);
+  const exampleLinks = buildExampleLinks(project);
   const cover = project.images?.[0];
 
   // A before/after comparison needs both pictures.
@@ -412,6 +428,31 @@ export default async function CaseStudyPage({ params }: Props) {
               placeholderBg={theme.bg}
               placeholderDark={theme.dark}
             />
+          </div>
+        </div>
+      )}
+
+      {/* ── Live builds ──────────────────────────────────────────────────────── */}
+      {exampleLinks.length > 0 && (
+        <div className="max-w-(--site-max) mx-auto px-6 md:px-10 pb-4">
+          <div className="rounded-2xl border border-zinc-200 bg-zinc-50/70 p-5 md:p-6">
+            <p className="mb-4 font-mono text-[11px] uppercase tracking-[0.14em] text-zinc-500">
+              Built with {project.name}
+            </p>
+            <div className="flex flex-wrap gap-2.5">
+              {exampleLinks.map((link) => (
+                <a
+                  key={link.href}
+                  href={link.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group inline-flex items-center gap-2 rounded-full border border-zinc-300 bg-white px-4 py-2 text-[13px] font-medium text-zinc-800 transition-colors duration-150 hover:border-zinc-900 hover:bg-zinc-900 hover:text-white"
+                >
+                  {link.label}
+                  <ArrowUpRight size={13} aria-hidden="true" />
+                </a>
+              ))}
+            </div>
           </div>
         </div>
       )}

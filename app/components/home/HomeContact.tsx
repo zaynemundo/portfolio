@@ -5,10 +5,11 @@ interface Props {
   email: string;
   phone: string;
   cvPath: string;
+  linkedinUrl?: string;
 }
 
 /** Contact — the closing statement, direct details, and the working form. */
-export function HomeContact({ email, phone, cvPath }: Props) {
+export function HomeContact({ email, phone, cvPath, linkedinUrl }: Props) {
   return (
     <section id="contact" className="relative overflow-hidden border-t border-line bg-paper-deep">
       <div
@@ -47,6 +48,21 @@ export function HomeContact({ email, phone, cvPath }: Props) {
                   <dd>
                     <a href={`tel:${phone.replace(/\s/g, "")}`} className="site-link text-sm font-medium text-ink">
                       {phone}
+                    </a>
+                  </dd>
+                </div>
+              )}
+              {linkedinUrl && (
+                <div className="flex items-baseline justify-between gap-6">
+                  <dt className="site-mono text-ink-soft">LinkedIn</dt>
+                  <dd>
+                    <a
+                      href={linkedinUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="site-link text-sm font-medium text-ink"
+                    >
+                      {linkedinUrl.replace(/^https?:\/\/(www\.)?linkedin\.com\/in\//, "")}
                     </a>
                   </dd>
                 </div>
