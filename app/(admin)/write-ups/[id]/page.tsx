@@ -1,3 +1,4 @@
+import { withHookRevision } from "@/app/lib/hook-essay";
 import { notFound } from "next/navigation";
 import { unstable_cache } from "next/cache";
 import { prisma } from "@/app/lib/prisma";
@@ -17,8 +18,9 @@ const getBlogPost = unstable_cache(
 
 export default async function EditBlogPostPage({ params }: Props) {
   const { id } = await params;
-  const [post, categories] = await Promise.all([getBlogPost(id), getBlogCategories()]);
-  if (!post) notFound();
+  const [saved, categories] = await Promise.all([getBlogPost(id), getBlogCategories()]);
+  if (!saved) notFound();
+  const post = withHookRevision(saved);
 
   return (
     <BlogForm

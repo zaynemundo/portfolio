@@ -1131,13 +1131,14 @@ function renderPlayground() {
 /* ── Insights ────────────────────────────────────────────────────────────── */
 
 const INSIGHTS_API = "/api/insights";
+const HOOK_ESSAY = "the-best-hook-depends-on-what-the-buyer-already-knows";
 
 /** Cover art for an article. Posts without an entry get a type-only feature. */
 const INSIGHT_ART = {
-  "the-best-hook-depends-on-what-the-buyer-already-knows": {
-    src: "/assets/media/hero-office.webp",
-    srcset: "/assets/media/hero-office-sm.webp 640w, /assets/media/hero-office.webp 1200w",
-    alt: "A mustard-yellow Noodle lounge chair in a shaft of sunlight against terracotta",
+  [HOOK_ESSAY]: {
+    src: "/assets/media/hero-hooks.webp",
+    srcset: "/assets/media/hero-hooks-sm.webp 640w, /assets/media/hero-hooks.webp 1440w",
+    alt: "A ribbed orange question mark with a polished chrome sphere for its dot",
   },
 };
 
@@ -1570,6 +1571,12 @@ async function renderRoute({ focus = false } = {}) {
     setMeta(`${insightData.heading || "Insights"} — Zayne Mundo`, insightData.intro || "Notes on design, creative strategy, and the web.");
   } else if (state.route === "article") {
     app.innerHTML = renderInsightArticle(articleData.post, articleData.posts);
+    if (articleData.post.slug === HOOK_ESSAY) {
+      const shell = app.querySelector(".site-shell");
+      import("./hook-sequence.js").then(({ mountHookSequence }) => {
+        if (shell.isConnected) state.routeMotionCleanup.push(mountHookSequence(shell, reduceMotion));
+      }).catch(() => { /* The original ordered list is complete without the illustration. */ });
+    }
     setMeta(`${articleData.post.title} — Zayne Mundo`, articleData.post.excerpt);
   } else if (state.route === "project") {
     app.innerHTML = renderProject(resolved.project);

@@ -1,3 +1,4 @@
+import { withHookRevision } from "@/app/lib/hook-essay";
 import { prisma } from "@/app/lib/prisma";
 import type { Post, PostSummary } from "@/app/lib/posts";
 
@@ -32,7 +33,7 @@ export async function getPublishedPosts(): Promise<PostSummary[]> {
       readTime: true, featured: true, published: true, date: true, dateFormatted: true, updatedAt: true,
     },
   });
-  return rows.map((r) => ({
+  return rows.map(withHookRevision).map((r) => ({
     id: r.id,
     slug: r.slug,
     title: r.title,
@@ -50,7 +51,7 @@ export async function getPublishedPosts(): Promise<PostSummary[]> {
 /** One published post by slug, or null. */
 export async function getPublishedPost(slug: string): Promise<Post | null> {
   const row = await prisma.blogPost.findFirst({ where: { slug, published: true } });
-  return row ? toPost(row) : null;
+  return row ? toPost(withHookRevision(row)) : null;
 }
 
 /** Slugs of every published post — for static params / sitemap. */

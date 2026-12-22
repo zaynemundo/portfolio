@@ -7,9 +7,9 @@ export interface InsightArtwork {
 /** Optional cover art for the admin article preview. */
 const ARTWORK_BY_SLUG: Record<string, InsightArtwork> = {
   "the-best-hook-depends-on-what-the-buyer-already-knows": {
-    src: "/assets/media/hero-office.webp",
-    srcSet: "/assets/media/hero-office-sm.webp 640w, /assets/media/hero-office.webp 1200w",
-    alt: "A mustard-yellow Noodle lounge chair in a shaft of sunlight against terracotta",
+    src: "/assets/media/hero-hooks.webp",
+    srcSet: "/assets/media/hero-hooks-sm.webp 640w, /assets/media/hero-hooks.webp 1440w",
+    alt: "A ribbed orange question mark with a polished chrome sphere for its dot",
   },
 };
 

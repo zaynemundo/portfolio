@@ -1,3 +1,4 @@
+import { withHookRevision } from "@/app/lib/hook-essay";
 import type { Metadata } from "next";
 import { prisma } from "@/app/lib/prisma";
 import { requireSession } from "@/app/lib/session";
@@ -22,11 +23,12 @@ export default async function PostPreviewPage({ params }: Props) {
   await requireSession();
   const { id } = await params;
 
-  const [saved, published] = await Promise.all([
+  const [row, published] = await Promise.all([
     id === "new" ? null : prisma.blogPost.findUnique({ where: { id } }),
     getPublishedPosts(),
   ]);
 
+  const saved = row && withHookRevision(row);
   return (
     <PostPreview
       id={saved?.id ?? "new"}
