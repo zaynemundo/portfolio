@@ -1072,6 +1072,7 @@ function renderAbout() {
               <a class="about-link" href="tel:+971508059968">Call +971 50 805 9968 <span aria-hidden="true">↗</span></a>
               <a class="about-link" href="${PROFILE.linkedin}" target="_blank" rel="noreferrer">LinkedIn <span aria-hidden="true">↗</span></a>
               <a class="about-link" href="/docs/zayne-mundo-cv.pdf" download>Download CV <span aria-hidden="true">↗</span></a>
+              <a class="about-link" href="/insights" data-native>Writing <span aria-hidden="true">↗</span></a>
               <a class="about-link" href="${PROFILE.corez}" target="_blank" rel="noreferrer">Corez.pro <span aria-hidden="true">↗</span></a>
             </div>
           </div>

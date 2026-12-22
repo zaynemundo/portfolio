@@ -9,6 +9,7 @@ const year = 2026;
 const pages = [
   { label: "Home", href: "/" },
   { label: "Work", href: "/projects" },
+  { label: "Insights", href: "/insights" },
 ];
 
 const contact = [

@@ -8,7 +8,7 @@ I'm a graphic designer and web developer in the UAE. I design brand visuals, 2D 
 
 - **Folio** (`/`, `/about`, `/playground`, `/work/*`): a light/dark split-screen portfolio in `public/folio.html`, recreating the presentation language of [quynh.moe](https://quynh.moe/) with Zayne's own name, projects, copy, portrait and imagery. It has a live Dubai orbit clock, a full-bleed project reel driven by wheel/keyboard/swipe, an About page with a working CV and links, an 11-image Playground with lightbox, and case studies for Zayne's projects. The theme follows local day/night hours (manual invert lasts until the next 06:00 / 18:00 boundary). The Sound control plays *Theme of ONE PUNCH MAN ～Ballad Ver.～* on loop, starting only after a visitor clicks or taps it.
 - **Legacy work views** (`/projects`, `/projects/:slug`): the original Next case-study pages, still available with their story sections, galleries and 360° vehicle viewers.
-- **Insights** (`/insights`): reserved for future writing. The public page and its links stay hidden (redirecting home) until an article is published.
+- **Insights** (`/insights`): articles on design, creative strategy, and building for the web.
 - **Built for speed and access:** pictures are served as small WebP copies and load only as they come near the screen; the folio and admin layouts are responsive from 320 px, keyboard operable, and respect reduced-motion settings.
 
 ## The admin
