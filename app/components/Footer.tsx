@@ -27,7 +27,7 @@ export function Footer({ linkedinUrl }: { linkedinUrl?: string }) {
           {/* Signature */}
           <div className="flex flex-col justify-between gap-8">
             <div>
-              {/* The home route is served by the standalone folio, so use a full-page link. */}
+      {/* The home and Insights routes are served by the standalone folio, so use full-page links. */}
               {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
               <a href="/" className="site-display text-3xl text-ink">
                 zayne<span className="text-brand">.</span>
@@ -44,7 +44,7 @@ export function Footer({ linkedinUrl }: { linkedinUrl?: string }) {
           <nav aria-label="Footer pages" className="flex flex-col gap-3">
             <span className="site-mono mb-2 text-ink-soft">Pages</span>
             {pages.map((page) =>
-              page.href === "/" ? (
+              page.href === "/" || page.href === "/insights" ? (
                 <a
                   key={page.href}
                   href={page.href}

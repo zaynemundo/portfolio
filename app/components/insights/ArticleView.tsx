@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { Reveal } from "@/app/components/Reveal";
 import { ReadingProgress } from "@/app/components/ReadingProgress";
 import { artworkForPost } from "./insight-art";
@@ -28,8 +27,8 @@ interface Props {
 }
 
 /**
- * The public article page, minus the data fetching — shared by the live
- * /blog/[slug] page and the admin's preview so the two can't drift apart.
+ * The article preview renderer. The public article is served by the standalone
+ * folio, so links out of this preview use full-page anchors.
  */
 export function ArticleView({ post, siblings, prevPost, nextPost }: Props) {
   const artwork = artworkForPost(post.slug);
@@ -48,7 +47,7 @@ export function ArticleView({ post, siblings, prevPost, nextPost }: Props) {
           <div className={artwork ? "grid items-end gap-9 lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-14" : ""}>
             <Reveal>
               <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-[12.5px] text-zinc-500 mb-8">
-                <Link href="/insights" className="hover:text-zinc-300 transition-colors duration-150">Insights</Link>
+                <a href="/insights" className="hover:text-zinc-300 transition-colors duration-150">Insights</a>
                 <span aria-hidden="true">/</span>
                 <span className="text-zinc-400 truncate max-w-xs">{post.title}</span>
               </nav>
@@ -128,9 +127,9 @@ export function ArticleView({ post, siblings, prevPost, nextPost }: Props) {
                   <ul className="space-y-4">
                     {siblings.map((p) => (
                       <li key={p.slug}>
-                        <Link href={`/insights/${p.slug}`} className="text-[13px] font-medium text-zinc-700 hover:text-[#8B5CF6] transition-colors duration-150 leading-snug block mb-0.5">
+                        <a href={`/insights/${p.slug}`} className="text-[13px] font-medium text-zinc-700 hover:text-[#8B5CF6] transition-colors duration-150 leading-snug block mb-0.5">
                           {p.title}
-                        </Link>
+                        </a>
                       </li>
                     ))}
                   </ul>
@@ -147,7 +146,7 @@ export function ArticleView({ post, siblings, prevPost, nextPost }: Props) {
           <div className="max-w-(--site-max) mx-auto px-6 md:px-10 py-10 flex items-center justify-between gap-4">
             <div>
               {prevPost && (
-                <Link href={`/insights/${prevPost.slug}`} className="group flex items-center gap-3">
+                <a href={`/insights/${prevPost.slug}`} className="group flex items-center gap-3">
                   <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true" className="text-zinc-400 group-hover:text-[#8B5CF6] transition-colors duration-150">
                     <path d="M10 3L5 8l5 5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
                   </svg>
@@ -155,12 +154,12 @@ export function ArticleView({ post, siblings, prevPost, nextPost }: Props) {
                     <p className="text-[11px] font-medium tracking-[0.1em] uppercase text-zinc-400 mb-0.5">Previous</p>
                     <p className="text-[14px] font-semibold text-zinc-900 group-hover:text-[#8B5CF6] transition-colors duration-150 max-w-xs">{prevPost.title}</p>
                   </div>
-                </Link>
+                </a>
               )}
             </div>
             <div className="text-right">
               {nextPost && (
-                <Link href={`/insights/${nextPost.slug}`} className="group flex items-center gap-3 justify-end">
+                <a href={`/insights/${nextPost.slug}`} className="group flex items-center gap-3 justify-end">
                   <div>
                     <p className="text-[11px] font-medium tracking-[0.1em] uppercase text-zinc-400 mb-0.5">Next</p>
                     <p className="text-[14px] font-semibold text-zinc-900 group-hover:text-[#8B5CF6] transition-colors duration-150 max-w-xs">{nextPost.title}</p>
@@ -168,7 +167,7 @@ export function ArticleView({ post, siblings, prevPost, nextPost }: Props) {
                   <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true" className="text-zinc-400 group-hover:text-[#8B5CF6] transition-colors duration-150">
                     <path d="M6 3l5 5-5 5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
                   </svg>
-                </Link>
+                </a>
               )}
             </div>
           </div>

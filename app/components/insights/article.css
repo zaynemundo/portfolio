@@ -1,5 +1,5 @@
-/* Typography for an article's HTML body. Kept as plain CSS so the same rules
-   apply in the live article and the admin preview. */
+/* Typography for the article preview's HTML body. The public article page has
+   its own folio-themed counterpart in public/assets/styles.css. */
 
 .article-body {
   color: #3f3f46;

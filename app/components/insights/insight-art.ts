@@ -4,7 +4,7 @@ export interface InsightArtwork {
   alt: string;
 }
 
-/** Optional cover art for an article. Posts without an entry fall back to a typographic card. */
+/** Optional cover art for the admin article preview. */
 const ARTWORK_BY_SLUG: Record<string, InsightArtwork> = {
   "the-best-hook-depends-on-what-the-buyer-already-knows": {
     src: "/assets/media/hero-office.webp",

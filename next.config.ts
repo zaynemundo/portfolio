@@ -18,23 +18,15 @@ const nextConfig: NextConfig = {
     return {
       // The folio is a standalone static document served from public/. These
       // rewrites run before Next's routes so they take over the public home,
-      // About, Playground and case-study URLs without touching the admin app.
+      // About, Playground, case-study and Insights URLs without touching the admin app.
       beforeFiles: [
         { source: "/", destination: "/folio.html" },
         { source: "/about", destination: "/folio.html" },
         { source: "/playground", destination: "/folio.html" },
         { source: "/work", destination: "/folio.html" },
         { source: "/work/:slug*", destination: "/folio.html" },
-      ],
-      afterFiles: [
-        {
-          source: "/insights",
-          destination: "/blog",
-        },
-        {
-          source: "/insights/:slug*",
-          destination: "/blog/:slug*",
-        },
+        { source: "/insights", destination: "/folio.html" },
+        { source: "/insights/:slug*", destination: "/folio.html" },
       ],
     };
   },

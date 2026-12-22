@@ -38,12 +38,14 @@ const state = {
   wheelLock: 0,
   touchStart: null,
   didNavigate: false,
+  routeRequest: 0,
 };
 
 const ICONS = {
   work: `<svg viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="2.4" y="2.4" width="4.6" height="4.6" rx="1" fill="currentColor"/><rect x="11" y="2.4" width="4.6" height="4.6" rx="1" fill="currentColor"/><rect x="2.4" y="11" width="4.6" height="4.6" rx="1" fill="currentColor"/><rect x="11" y="11" width="4.6" height="4.6" rx="1" fill="currentColor"/></svg>`,
   about: `<svg viewBox="0 0 18 18" fill="none" aria-hidden="true"><circle cx="9" cy="6" r="2.7" stroke="currentColor" stroke-width="1.35"/><path d="M3.6 15c.5-3 2.5-4.6 5.4-4.6s4.9 1.6 5.4 4.6" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/></svg>`,
   play: `<svg viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M9 2.1l1.55 4.15L15 6.4l-3.45 2.82 1.16 4.55L9 11.24l-3.71 2.53L6.45 9.22 3 6.4l4.45-.15L9 2.1z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>`,
+  insights: `<svg viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M4 2.5h7.2L14.5 5.8v9.7H4V2.5z" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"/><path d="M6.6 8h5M6.6 10.7h5M6.6 13.4h3" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/></svg>`,
   contrast: `<svg viewBox="0 0 18 18" fill="none" aria-hidden="true"><circle cx="9" cy="9" r="6.2" stroke="currentColor" stroke-width="1.35"/><path d="M9 2.8a6.2 6.2 0 010 12.4V2.8z" fill="currentColor"/></svg>`,
   sound: `<svg viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M2.2 10.7c1.3-3.3 2.6-3.3 3.9 0s2.6 3.3 3.9 0 2.6-3.3 3.9 0 1.4 2.1 1.9 1.4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>`,
 };
@@ -62,29 +64,32 @@ function projectBySlug(slug) {
 
 function topNav(route) {
   const workActive = route === "home" || route === "project";
+  const insightsActive = route === "insights" || route === "article";
   return `
     <header class="top-nav">
       <nav class="top-nav__links" aria-label="Primary">
         <a href="/" class="${workActive ? "is-active" : ""}"${workActive ? ' aria-current="page"' : ""}>Work</a>
         <a href="/about" class="${route === "about" ? "is-active" : ""}"${route === "about" ? ' aria-current="page"' : ""}>About</a>
         <a href="/playground" class="${route === "playground" ? "is-active" : ""}"${route === "playground" ? ' aria-current="page"' : ""}>Playground</a>
+        <a href="/insights" class="${insightsActive ? "is-active" : ""}"${insightsActive ? ' aria-current="page"' : ""}>Insights</a>
       </nav>
       <a class="top-nav__mail" href="mailto:${PROFILE.email}">${PROFILE.email.replace("@", "@")} <span aria-hidden="true">↗</span></a>
     </header>`;
 }
 
 function mobileDock(route) {
-  const active = route === "project" ? "home" : route;
+  const active = route === "project" ? "home" : route === "article" ? "insights" : route;
   const label = { home: "Work", about: "About", playground: "Play" }[active];
-  const link = (target, icon, text) => {
+  const link = (target, icon, text, label = text) => {
     const isActive = active === target;
-    return `<a class="dock-link ${isActive ? "is-active" : ""}" href="${target === "home" ? "/" : "/" + target}" aria-label="${text}"${isActive ? ' aria-current="page"' : ""}>${ICONS[icon]}<span>${text}</span></a>`;
+    return `<a class="dock-link ${isActive ? "is-active" : ""}" href="${target === "home" ? "/" : "/" + target}" aria-label="${label}"${isActive ? ' aria-current="page"' : ""}>${ICONS[icon]}<span>${text}</span></a>`;
   };
   return `
     <nav class="mobile-dock" aria-label="Mobile navigation">
       ${link("home", "work", "Work")}
       ${link("about", "about", "About")}
       ${link("playground", "play", "Play")}
+      ${link("insights", "insights", "Read", "Insights")}
       <span class="dock-sep" aria-hidden="true"></span>
       <button class="dock-button" type="button" data-invert aria-label="Invert color" aria-pressed="${state.inverted}">${ICONS.contrast}</button>
       <button class="dock-button" type="button" data-sound aria-label="Toggle music" aria-pressed="${state.soundOn}">${ICONS.sound}</button>
@@ -1072,7 +1077,7 @@ function renderAbout() {
               <a class="about-link" href="tel:+971508059968">Call +971 50 805 9968 <span aria-hidden="true">↗</span></a>
               <a class="about-link" href="${PROFILE.linkedin}" target="_blank" rel="noreferrer">LinkedIn <span aria-hidden="true">↗</span></a>
               <a class="about-link" href="/docs/zayne-mundo-cv.pdf" download>Download CV <span aria-hidden="true">↗</span></a>
-              <a class="about-link" href="/insights" data-native>Writing <span aria-hidden="true">↗</span></a>
+              <a class="about-link" href="/insights" data-native>Insights <span aria-hidden="true">↗</span></a>
               <a class="about-link" href="${PROFILE.corez}" target="_blank" rel="noreferrer">Corez.pro <span aria-hidden="true">↗</span></a>
             </div>
           </div>
@@ -1121,6 +1126,207 @@ function renderPlayground() {
       </div>
     </div>`;
   return shell("playground", leftPanel("playground", playgroundIntro("playground-intro--desktop"), null), right);
+}
+
+/* ── Insights ────────────────────────────────────────────────────────────── */
+
+const INSIGHTS_API = "/api/insights";
+
+/** Cover art for an article. Posts without an entry get a type-only feature. */
+const INSIGHT_ART = {
+  "the-best-hook-depends-on-what-the-buyer-already-knows": {
+    src: "/assets/media/hero-office.webp",
+    srcset: "/assets/media/hero-office-sm.webp 640w, /assets/media/hero-office.webp 1200w",
+    alt: "A mustard-yellow Noodle lounge chair in a shaft of sunlight against terracotta",
+  },
+};
+
+const insightHref = (slug) => `/insights/${encodeURIComponent(slug)}`;
+
+function insightDateLine(post) {
+  return [post.dateFormatted, post.readTime]
+    .filter(Boolean)
+    .map((item) => escapeHtml(item))
+    .join(" &middot; ");
+}
+
+function insightFeature(post) {
+  const art = INSIGHT_ART[post.slug] || null;
+  const label = post.featured ? "Featured essay" : "Latest essay";
+  return `
+    <article class="insight-feature${art ? "" : " insight-feature--no-art"}">
+      <a class="insight-feature__link" href="${insightHref(post.slug)}" aria-label="Read ${escapeHtml(post.title)}">
+        <div class="insight-feature__body">
+          <div class="insight-feature__meta">
+            <span class="insight-flag">${label}</span>
+            ${post.category ? `<span>${escapeHtml(post.category)}</span>` : ""}
+          </div>
+          <h2>${escapeHtml(post.title)}</h2>
+          ${post.excerpt ? `<p class="insight-feature__excerpt">${escapeHtml(post.excerpt)}</p>` : ""}
+        </div>
+        ${art ? `
+        <figure class="insight-feature__media">
+          <img src="${art.src}" srcset="${art.srcset}" sizes="(max-width: 900px) calc(100vw - 32px), 50vw" alt="${escapeHtml(art.alt)}" loading="eager" fetchpriority="high" decoding="async">
+        </figure>` : ""}
+        <div class="insight-feature__foot">
+          <span class="insight-date">${insightDateLine(post)}</span>
+          <span class="insight-readmore">Read the essay <span class="insight-arrow" aria-hidden="true">&rarr;</span></span>
+        </div>
+      </a>
+    </article>`;
+}
+
+function insightRow(post, index) {
+  return `
+    <article class="insight-row">
+      <a class="insight-row__link" href="${insightHref(post.slug)}" aria-label="Read ${escapeHtml(post.title)}">
+        <span class="insight-row__num" aria-hidden="true">${pad2(index + 2)}</span>
+        <span class="insight-row__body">
+          <span class="insight-row__meta">
+            ${post.category ? `<span class="insight-flag">${escapeHtml(post.category)}</span>` : ""}
+            ${post.dateFormatted ? `<span>${escapeHtml(post.dateFormatted)}</span>` : ""}
+            ${post.readTime ? `<span>${escapeHtml(post.readTime)}</span>` : ""}
+          </span>
+          <strong class="insight-row__title">${escapeHtml(post.title)}</strong>
+          ${post.excerpt ? `<span class="insight-row__excerpt">${escapeHtml(post.excerpt)}</span>` : ""}
+        </span>
+        <span class="insight-row__arrow" aria-hidden="true">&rarr;</span>
+      </a>
+    </article>`;
+}
+
+function renderInsights(data) {
+  const posts = Array.isArray(data.posts) ? data.posts : [];
+  const featured = posts.find((post) => post.featured) || posts[0];
+  if (!featured) return renderNotFound();
+  const rest = posts.filter((post) => post !== featured);
+  const heading = data.heading || "Insights";
+  const intro = data.intro || "Notes on design, creative strategy, and the web.";
+  const right = `
+    <div class="page-scroll">
+      <section class="insights-page" aria-labelledby="insights-title">
+        <header class="insights-head">
+          <div class="insights-head__meta">
+            <span>Journal</span>
+            <span>${pad2(posts.length)} ${posts.length === 1 ? "essay" : "essays"}</span>
+          </div>
+          <h1 class="insights-title" id="insights-title">${escapeHtml(heading)}</h1>
+          <p class="insights-intro">${escapeHtml(intro)}</p>
+        </header>
+        ${insightFeature(featured)}
+        ${rest.length ? `
+        <section class="insights-more" aria-label="More writing">
+          <div class="insights-more__head"><span>More writing</span><span>${pad2(rest.length)}</span></div>
+          ${rest.map(insightRow).join("")}
+        </section>` : ""}
+      </section>
+    </div>`;
+  return shell("insights", leftPanel("insights", curvedCopy("insights-arc", "In other words.", "Insights - notes from the studio")), right);
+}
+
+function renderInsightArticle(post, posts) {
+  const art = INSIGHT_ART[post.slug] || null;
+  const listing = Array.isArray(posts) ? posts : [];
+  const index = listing.findIndex((item) => item.slug === post.slug);
+  const newer = index > 0 ? listing[index - 1] : null;
+  const older = index >= 0 && index < listing.length - 1 ? listing[index + 1] : null;
+  const right = `
+    <div class="page-scroll">
+      <article class="insight-article">
+        <header class="insight-article__head">
+          <a class="insight-back" href="/insights">&larr; All insights</a>
+          <div class="insight-article__meta">
+            ${post.category ? `<span class="insight-flag">${escapeHtml(post.category)}</span>` : ""}
+            ${post.dateFormatted ? `<span>${escapeHtml(post.dateFormatted)}</span>` : ""}
+            ${post.readTime ? `<span>${escapeHtml(post.readTime)}</span>` : ""}
+          </div>
+          <h1>${escapeHtml(post.title)}</h1>
+          ${post.excerpt ? `<p class="insight-article__dek">${escapeHtml(post.excerpt)}</p>` : ""}
+        </header>
+        ${art ? `
+        <figure class="insight-cover">
+          <img src="${art.src}" srcset="${art.srcset}" sizes="(max-width: 900px) calc(100vw - 32px), 700px" alt="${escapeHtml(art.alt)}" loading="eager" fetchpriority="high" decoding="async">
+        </figure>` : ""}
+        <div class="insight-body">
+          ${post.contentHtml || ""}
+        </div>
+        <footer class="insight-article__foot">
+          <div class="insight-byline">
+            <span class="insight-flag">Written by</span>
+            <strong>Zayne Mundo</strong>
+          </div>
+          <a class="insight-back" href="/insights">Back to all insights &rarr;</a>
+        </footer>
+        ${(newer || older) ? `
+        <nav class="insight-pager" aria-label="More insights">
+          ${newer ? `<a class="insight-pager__link" href="${insightHref(newer.slug)}"><span>Newer</span><strong>${escapeHtml(newer.title)}</strong></a>` : "<span></span>"}
+          ${older ? `<a class="insight-pager__link insight-pager__link--next" href="${insightHref(older.slug)}"><span>Older</span><strong>${escapeHtml(older.title)}</strong></a>` : "<span></span>"}
+        </nav>` : ""}
+      </article>
+    </div>`;
+  return shell("article", leftPanel("article", curvedCopy("insights-arc", "In other words.", "Insights - notes from the studio")), right);
+}
+
+async function fetchInsightsData() {
+  const response = await fetch(INSIGHTS_API, {
+    headers: { Accept: "application/json" },
+    cache: "no-store",
+  });
+  if (!response.ok) throw new Error(`Insights request failed (${response.status})`);
+  return response.json();
+}
+
+async function fetchInsightArticle(slug) {
+  const response = await fetch(`${INSIGHTS_API}/${encodeURIComponent(slug)}`, {
+    headers: { Accept: "application/json" },
+    cache: "no-store",
+  });
+  if (response.status === 404) return null;
+  if (!response.ok) throw new Error(`Insight request failed (${response.status})`);
+  return response.json();
+}
+
+function setInsightStructuredData(post) {
+  const id = "insight-structured-data";
+  const existing = document.getElementById(id);
+  if (!post) {
+    existing?.remove();
+    return;
+  }
+  const origin = window.location.origin;
+  const url = `${origin}${window.location.pathname}`;
+  const art = INSIGHT_ART[post.slug];
+  const image = art ? `${origin}${art.src}` : `${origin}/opengraph-image`;
+  const data = [
+    {
+      "@context": "https://schema.org",
+      "@type": "BlogPosting",
+      headline: post.title,
+      description: post.excerpt,
+      articleSection: post.category,
+      datePublished: post.date,
+      dateModified: post.updatedAt,
+      author: { "@type": "Person", name: "Zayne Mundo", url: origin },
+      publisher: { "@type": "Person", name: "Zayne Mundo", url: origin },
+      image,
+      url,
+      mainEntityOfPage: url,
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Home", item: origin },
+        { "@type": "ListItem", position: 2, name: "Insights", item: `${origin}/insights` },
+        { "@type": "ListItem", position: 3, name: post.title, item: url },
+      ],
+    },
+  ];
+  const script = existing || document.createElement("script");
+  script.id = id;
+  script.type = "application/ld+json";
+  script.textContent = JSON.stringify(data).replace(/</g, "\\u003c");
+  if (!existing) document.head.appendChild(script);
 }
 
 /* ── Project detail ──────────────────────────────────────────────────────── */
@@ -1293,6 +1499,15 @@ function resolveRoute(pathname) {
   if (path === "/" || path === "/work" || path === "/index.html") return { kind: "home" };
   if (path === "/about") return { kind: "about" };
   if (path === "/playground") return { kind: "playground" };
+  if (path === "/insights") return { kind: "insights" };
+  const insightMatch = path.match(/^\/insights\/([^/]+)$/);
+  if (insightMatch) {
+    try {
+      return { kind: "article", slug: decodeURIComponent(insightMatch[1]) };
+    } catch {
+      return { kind: "notfound" };
+    }
+  }
   const match = path.match(/^\/work\/([^/]+)$/);
   if (match) {
     const slug = decodeURIComponent(match[1]);
@@ -1303,14 +1518,41 @@ function resolveRoute(pathname) {
   return { kind: "notfound" };
 }
 
-function renderRoute({ focus = false } = {}) {
+async function renderRoute({ focus = false } = {}) {
+  let resolved = resolveRoute(window.location.pathname);
+  let insightData = null;
+  let articleData = null;
+
+  if (resolved.kind === "insights" || resolved.kind === "article") {
+    const request = ++state.routeRequest;
+    state.route = resolved.kind;
+    try {
+      if (resolved.kind === "insights") {
+        insightData = await fetchInsightsData();
+        // Keep the Insights address hidden while there is nothing to read.
+        if (!Array.isArray(insightData.posts) || insightData.posts.length === 0) {
+          if (request === state.routeRequest) window.location.replace("/");
+          return;
+        }
+      } else {
+        articleData = await fetchInsightArticle(resolved.slug);
+        if (!articleData) resolved = { kind: "notfound" };
+      }
+    } catch (error) {
+      console.error("Could not load insights.", error);
+      resolved = { kind: "notfound" };
+    }
+    if (request !== state.routeRequest) return;
+  } else {
+    state.routeRequest += 1;
+  }
+
   closeLightbox(false);
   clearRouteTimers();
-  const resolved = resolveRoute(window.location.pathname);
   state.route = resolved.kind;
-  state.slug = resolved.project?.slug || null;
+  state.slug = resolved.project?.slug || resolved.slug || null;
   state.index = 0;
-  document.body.classList.remove("route-home", "route-about", "route-playground", "route-project", "route-notfound");
+  document.body.classList.remove("route-home", "route-about", "route-playground", "route-project", "route-insights", "route-article", "route-notfound");
   document.body.classList.add(`route-${state.route}`);
 
   if (state.route === "home") {
@@ -1323,6 +1565,12 @@ function renderRoute({ focus = false } = {}) {
   } else if (state.route === "playground") {
     app.innerHTML = renderPlayground();
     setMeta("Playground — Zayne Mundo", "Offcuts, alternate directions and visual notes from Zayne Mundo's studio.");
+  } else if (state.route === "insights") {
+    app.innerHTML = renderInsights(insightData);
+    setMeta(`${insightData.heading || "Insights"} — Zayne Mundo`, insightData.intro || "Notes on design, creative strategy, and the web.");
+  } else if (state.route === "article") {
+    app.innerHTML = renderInsightArticle(articleData.post, articleData.posts);
+    setMeta(`${articleData.post.title} — Zayne Mundo`, articleData.post.excerpt);
   } else if (state.route === "project") {
     app.innerHTML = renderProject(resolved.project);
     if (resolved.project.models) {
@@ -1333,6 +1581,7 @@ function renderRoute({ focus = false } = {}) {
     app.innerHTML = renderNotFound();
     setMeta("Page not found — Zayne Mundo", "That page is not part of the portfolio.");
   }
+  setInsightStructuredData(state.route === "article" ? articleData?.post : null);
   syncControls();
   prepareRouteMotion();
   if (!state.deferMotion) playRouteEntrance();
@@ -2250,12 +2499,12 @@ function prepareRouteMotion() {
   });
 
   document
-    .querySelectorAll(".about-heading h1, .playground-title, .pl-project-title, .project-mobile-head h1")
+    .querySelectorAll(".about-heading h1, .playground-title, .pl-project-title, .project-mobile-head h1, .insights-title, .insight-article__head h1")
     .forEach((el) => el.classList.add("motion-mask"));
 
   let riseOrder = 0;
   document
-    .querySelectorAll(".about-row, .project-impact, .project-section, .project-details, .project-footer")
+    .querySelectorAll(".about-row, .project-impact, .project-section, .project-details, .project-footer, .insight-feature, .insight-row, .insight-article__foot")
     .forEach((el) => {
       el.classList.add("motion-rise");
       el.style.setProperty("--motion-delay", `${Math.min(riseOrder * 55, 240)}ms`);
@@ -2264,7 +2513,7 @@ function prepareRouteMotion() {
 
   let scrambleOrder = 0;
   document
-    .querySelectorAll(".pl-project-label, .about-label, .project-meta-top span, .project-section__label")
+    .querySelectorAll(".pl-project-label, .about-label, .project-meta-top span, .project-section__label, .insight-feature__meta span, .insight-article__meta span, .insight-row__meta span")
     .forEach((el) => {
       el.dataset.scrambleText = el.textContent;
       el.dataset.scrambleDelay = String(Math.min(scrambleOrder * 36, 210));
