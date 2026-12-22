@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 import { getPublishedPosts } from "@/app/lib/posts-db";
 import { getSiteSettings } from "@/app/lib/settings-db";
 import { Reveal } from "@/app/components/Reveal";
@@ -14,6 +15,8 @@ export const metadata: Metadata = {
 
 export default async function WritingPage() {
   const allPosts = await getPublishedPosts();
+  // No articles yet: keep the public Insights address out of the way.
+  if (allPosts.length === 0) redirect("/");
   const { blogPageHeading, blogPageIntro } = await getSiteSettings();
 
   return (
