@@ -227,30 +227,30 @@ function projectHeroDim(project) {
 
 function heroSlide(project, index) {
   const n = PROJECTS.length;
-  const prev = PROJECTS[(index - 1 + n) % n];
-  const next = PROJECTS[(index + 1) % n];
   const [dim, dimMobile] = projectHeroDim(project);
   return `
     <article class="hero-slide" data-slide="${index}" data-slug="${project.slug}" style="--project-accent:${project.accent};--hero-dim:${dim};--hero-dim-mobile:${dimMobile}" aria-roledescription="slide" aria-label="${index + 1} of ${n}: ${escapeHtml(project.title)}" aria-hidden="true">
       <a class="hero-media" href="/work/${project.slug}" tabindex="-1" aria-label="View ${escapeHtml(project.title)} case study">
         <img src="${project.hero}" srcset="${project.heroSm} 640w, ${project.hero} 1200w" sizes="(max-width: 900px) calc(100vw - 28px), 58vw" width="1200" height="1500" alt="${escapeHtml(project.heroAlt)}" ${index === 0 ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">
       </a>
-      <div class="project-overlay" aria-hidden="true">
-        <span class="ov-index">${project.n}</span>
-        <div class="ov-rail ov-category">
-          <span class="adj">${escapeHtml(prev.category)}</span>
-          <span class="is-current">${escapeHtml(project.category)}</span>
-          <span class="adj">${escapeHtml(next.category)}</span>
-        </div>
-        <span class="ov-cross" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-        <div class="ov-rail ov-titles">
-          <span class="adj">${escapeHtml(prev.title)}</span>
-          <a class="is-current" href="/work/${project.slug}" tabindex="-1">${escapeHtml(project.title)}</a>
-          <span class="adj">${escapeHtml(next.title)}</span>
-        </div>
-        <span class="ov-year">${escapeHtml(project.year)}</span>
-      </div>
     </article>`;
+}
+
+/* One shared info layer sits above the reel. It stays put while the project
+   images scroll, and its two rails roll to the new active project. */
+function projectOverlay() {
+  return `
+    <div class="project-overlay" id="projectOverlay" aria-hidden="true">
+      <span class="ov-index"><span class="ov-roll">${escapeHtml(PROJECTS[0].n)}</span></span>
+      <div class="ov-col ov-category" aria-hidden="true">
+        ${PROJECTS.map((project, index) => `<span class="ov-item" data-project-index="${index}">${escapeHtml(project.category)}</span>`).join("")}
+      </div>
+      <span class="ov-cross" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      <div class="ov-col ov-titles">
+        ${PROJECTS.map((project, index) => `<a class="ov-item" href="/work/${project.slug}" data-project-index="${index}" tabindex="-1">${escapeHtml(project.title)}</a>`).join("")}
+      </div>
+      <span class="ov-year"><span class="ov-roll">${escapeHtml(PROJECTS[0].year ?? "")}</span></span>
+    </div>`;
 }
 
 function renderHome() {
@@ -265,10 +265,74 @@ function renderHome() {
     <div class="home-deck" id="homeDeck" aria-hidden="true">${deckCards}</div>
     <div class="carousel" id="carousel" aria-live="off">
       ${PROJECTS.map(heroSlide).join("")}
+      ${projectOverlay()}
       <div class="grain" aria-hidden="true"></div>
       <span class="carousel-see" aria-hidden="true"><i></i>See details</span>
     </div>`;
   return shell("home", leftPanel("home", orbitLeft()), right);
+}
+
+function paintOverlaySlot(slot, value, animate) {
+  if (!slot) return;
+  const next = String(value);
+  if (slot.dataset.value === next) return;
+  const initial = slot.dataset.value === undefined;
+  slot.dataset.value = next;
+  slot.textContent = next;
+  if (initial || !animate || reduceMotion.matches || typeof slot.animate !== "function") return;
+  slot.animate(
+    [
+      { transform: "translateY(95%)", opacity: 0 },
+      { transform: "translateY(0)", opacity: 1 },
+    ],
+    { duration: 460, easing: "cubic-bezier(0.22, 1, 0.36, 1)" },
+  );
+}
+
+function paintOverlay(active, { animate = true } = {}) {
+  const overlay = document.getElementById("projectOverlay");
+  if (!overlay) return;
+  const n = PROJECTS.length;
+  if (!n) return;
+  const normalized = ((active % n) + n) % n;
+  const row = parseFloat(getComputedStyle(overlay).getPropertyValue("--ov-row")) || 32;
+  const firstPaint = overlay.dataset.painted !== "1";
+  if (firstPaint) overlay.classList.add("is-reset");
+
+  overlay.querySelectorAll(".ov-item").forEach((item) => {
+    const index = Number(item.dataset.projectIndex);
+    let distance = index - normalized;
+    if (distance > n / 2) distance -= n;
+    if (distance < -n / 2) distance += n;
+    const away = Math.abs(distance);
+    const current = away === 0;
+    const adjacent = away === 1;
+    item.style.transform = `translate3d(0, ${(distance * row).toFixed(2)}px, 0) scale(${current ? 1 : 0.666667})`;
+    item.style.opacity = current ? "1" : adjacent ? "0.6" : "0";
+    item.classList.toggle("is-current", current);
+    item.classList.toggle("is-adjacent", adjacent);
+    item.setAttribute("aria-hidden", current ? "false" : "true");
+    if (item.tagName === "A") item.tabIndex = current ? 0 : -1;
+  });
+
+  paintOverlaySlot(
+    overlay.querySelector(".ov-index .ov-roll"),
+    PROJECTS[normalized].n,
+    animate && !firstPaint,
+  );
+  paintOverlaySlot(
+    overlay.querySelector(".ov-year .ov-roll"),
+    PROJECTS[normalized].year ?? "",
+    animate && !firstPaint,
+  );
+  overlay.dataset.active = String(normalized);
+  overlay.setAttribute("aria-hidden", "false");
+
+  if (firstPaint) {
+    overlay.dataset.painted = "1";
+    void overlay.offsetWidth;
+    overlay.classList.remove("is-reset");
+  }
 }
 
 function paintSlides() {
@@ -285,11 +349,8 @@ function paintSlides() {
     slide.classList.toggle("is-next", isNext);
     slide.classList.toggle("is-hidden", !isActive && !isPrev && !isNext);
     slide.setAttribute("aria-hidden", isActive ? "false" : "true");
-    slide.querySelectorAll(".project-overlay a").forEach((a) => {
-      a.tabIndex = isActive ? 0 : -1;
-    });
-    slide.querySelector(".project-overlay")?.setAttribute("aria-hidden", isActive ? "false" : "true");
   });
+  paintOverlay(active);
 }
 
 function resetAutoAdvance() {
@@ -844,6 +905,10 @@ function setupHome() {
   updateClock();
   state.timers.push(window.setInterval(updateClock, 250));
   startOrbitClock();
+
+  const resizeOverlay = () => paintOverlay(state.index, { animate: false });
+  window.addEventListener("resize", resizeOverlay);
+  state.routeMotionCleanup.push(() => window.removeEventListener("resize", resizeOverlay));
 
   const carousel = document.getElementById("carousel");
   if (carousel) {
@@ -2111,7 +2176,7 @@ function prepareRouteMotion() {
     el.dataset.liquidDelay = String(Math.min(liquidOrder * 24, 300));
     liquidOrder += 1;
   });
-  document.querySelectorAll(".hero-slide.is-active .project-overlay .is-current").forEach((el) => {
+  document.querySelectorAll(".project-overlay .ov-titles .is-current").forEach((el) => {
     if (prepareLiquid(el)) el.dataset.liquidDelay = "190";
   });
 
@@ -2219,7 +2284,7 @@ function playRouteEntrance() {
 /** Re-run word sweeps after the carousel swaps its active overlay copy. */
 function animateOverlayLiquid() {
   if (state.deferMotion || reduceMotion.matches) return;
-  document.querySelectorAll(".hero-slide.is-active .project-overlay .is-current").forEach((el) => {
+  document.querySelectorAll(".project-overlay .ov-titles .is-current").forEach((el) => {
     if (!prepareLiquid(el)) return;
     startLiquid(el, 130);
   });
