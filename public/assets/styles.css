@@ -1215,8 +1215,8 @@ html[data-invert="on"] .panel-left:not(.panel-left--project) {
 
 .project-overlay {
   --ov-row: 32px;
-  --ov-cross-w: 42px;
-  --ov-gap: clamp(18px, 1.8vw, 29px);
+  --ov-tick-w: 36px;
+  --ov-gap: clamp(20px, 2.23vw, 32px);
   position: absolute;
   z-index: 4;
   inset: 0;
@@ -1271,11 +1271,11 @@ html[data-invert="on"] .panel-left:not(.panel-left--project) {
 }
 
 .ov-category {
-  left: calc(50% - var(--ov-cross-w) / 2 - var(--ov-gap));
+  left: calc(50% - var(--ov-tick-w) / 2 - var(--ov-gap));
 }
 
 .ov-titles {
-  left: calc(50% + var(--ov-cross-w) / 2 + var(--ov-gap));
+  left: calc(50% + var(--ov-tick-w) / 2 + var(--ov-gap));
 }
 
 .ov-item {
@@ -1326,51 +1326,27 @@ html[data-invert="on"] .panel-left:not(.panel-left--project) {
   transition: none;
 }
 
-.ov-cross {
+/* The centre mark is the reference folio's 15-notch ruler: its ticks roll
+   with the scroll direction and settle back to a symmetric pattern. */
+.ov-ticks {
   position: absolute;
   top: 50%;
-  left: 50%;
-  width: var(--ov-cross-w);
-  height: 33px;
-  opacity: 0.8;
-  transform: translate(-50%, -50%);
+  left: calc(50% - var(--ov-tick-w) / 2);
+  width: var(--ov-tick-w);
+  height: 0;
 }
 
-.ov-cross::before,
-.ov-cross::after {
-  content: "";
+.ov-tick {
   position: absolute;
-  background: rgba(255, 255, 255, 0.76);
-}
-
-.ov-cross::before {
-  top: 50%;
-  right: 0;
+  top: -0.75px;
   left: 0;
-  height: 1px;
+  width: var(--ov-tick-w);
+  height: 1.5px;
+  background: #fff;
+  opacity: 0;
+  transform-origin: 50% 50%;
+  will-change: transform, opacity;
 }
-
-.ov-cross::after {
-  top: 0;
-  bottom: 0;
-  left: 50%;
-  width: 1px;
-}
-
-.ov-cross i {
-  position: absolute;
-  left: 50%;
-  width: 21px;
-  height: 3px;
-  border-top: 1px solid rgba(255, 255, 255, 0.7);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.7);
-  transform: translateX(-50%);
-}
-
-.ov-cross i:nth-child(1) { top: 3px; }
-.ov-cross i:nth-child(2) { top: 8px; width: 13px; }
-.ov-cross i:nth-child(3) { bottom: 8px; width: 13px; }
-.ov-cross i:nth-child(4) { bottom: 3px; }
 
 .ov-titles .ov-item.is-current:hover {
   color: var(--project-accent, #ff8caf);
@@ -2506,7 +2482,7 @@ html[data-invert="on"] .panel-left:not(.panel-left--project) {
 
   .project-overlay {
     --ov-row: 26px;
-    --ov-cross-w: 24px;
+    --ov-tick-w: 24px;
     --ov-gap: 9px;
     text-shadow: 0 1px 18px rgba(0, 0, 0, 0.65);
   }
@@ -2519,14 +2495,6 @@ html[data-invert="on"] .panel-left:not(.panel-left--project) {
 
   .ov-category .ov-item {
     font-size: clamp(0.68rem, 3vw, 0.86rem);
-  }
-
-  .ov-cross {
-    height: 30px;
-  }
-
-  .ov-cross i {
-    width: 13px;
   }
 
   .ov-titles .ov-item {

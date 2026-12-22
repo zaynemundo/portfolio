@@ -22,6 +22,7 @@ const state = {
   cursorSeen: false,
   cursorRefresh: null,
   orbitRaf: 0,
+  overlayTickRaf: 0,
   orbitCleanup: [],
   orbitIntroStart: 0,
   introTimers: [],
@@ -245,7 +246,7 @@ function projectOverlay() {
       <div class="ov-col ov-category" aria-hidden="true">
         ${PROJECTS.map((project, index) => `<span class="ov-item" data-project-index="${index}">${escapeHtml(project.category)}</span>`).join("")}
       </div>
-      <span class="ov-cross" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      <span class="ov-ticks" aria-hidden="true">${Array.from({ length: 15 }, () => "<i class=\"ov-tick\"></i>").join("")}</span>
       <div class="ov-col ov-titles">
         ${PROJECTS.map((project, index) => `<a class="ov-item" href="/work/${project.slug}" data-project-index="${index}" tabindex="-1">${escapeHtml(project.title)}</a>`).join("")}
       </div>
@@ -289,6 +290,61 @@ function paintOverlaySlot(slot, value, animate) {
   );
 }
 
+function paintOverlayTicks(shift = 0) {
+  const overlay = document.getElementById("projectOverlay");
+  if (!overlay) return;
+  const ticks = overlay.querySelectorAll(".ov-tick");
+  if (!ticks.length) return;
+  const tickWidth = parseFloat(getComputedStyle(overlay).getPropertyValue("--ov-tick-w")) || 36;
+  // One tick-width cycle runs every 10px, three cycles per project change,
+  // mirroring the scroll-driven ruler on the reference folio.
+  const wrapped = ((shift % 10) + 10) % 10;
+  ticks.forEach((tick, index) => {
+    const offset = (index - 7) * 10 - wrapped;
+    const distance = Math.abs(offset);
+    const width =
+      distance <= 10
+        ? tickWidth + (20 - tickWidth) * (distance / 10)
+        : distance <= 20
+          ? 20 + (16 - 20) * ((distance - 10) / 10)
+          : 16;
+    const fade =
+      distance <= 10
+        ? 1 - 0.6 * (distance / 10)
+        : 0.4;
+    const edge =
+      distance <= 40 ? 1 : distance >= 46 ? 0 : (46 - distance) / 6;
+    tick.style.transform = `translate3d(0, ${offset.toFixed(2)}px, 0) scaleX(${(width / tickWidth).toFixed(4)})`;
+    tick.style.opacity = String(fade * edge);
+  });
+}
+
+function animateOverlayTicks(direction = 1) {
+  if (state.overlayTickRaf) {
+    window.cancelAnimationFrame(state.overlayTickRaf);
+    state.overlayTickRaf = 0;
+  }
+  if (reduceMotion.matches || !document.getElementById("projectOverlay")) {
+    paintOverlayTicks(0);
+    return;
+  }
+  const target = direction >= 0 ? 30 : -30;
+  const duration = 900;
+  const started = performance.now();
+  const frame = (now) => {
+    const progress = Math.min(1, (now - started) / duration);
+    const eased = 1 - Math.pow(1 - progress, 3);
+    paintOverlayTicks(target * eased);
+    if (progress < 1) {
+      state.overlayTickRaf = window.requestAnimationFrame(frame);
+    } else {
+      state.overlayTickRaf = 0;
+      paintOverlayTicks(0);
+    }
+  };
+  state.overlayTickRaf = window.requestAnimationFrame(frame);
+}
+
 function paintOverlay(active, { animate = true } = {}) {
   const overlay = document.getElementById("projectOverlay");
   if (!overlay) return;
@@ -327,6 +383,7 @@ function paintOverlay(active, { animate = true } = {}) {
   );
   overlay.dataset.active = String(normalized);
   overlay.setAttribute("aria-hidden", "false");
+  paintOverlayTicks(0);
 
   if (firstPaint) {
     overlay.dataset.painted = "1";
@@ -457,8 +514,10 @@ function goToSlide(nextIndex) {
   const n = PROJECTS.length;
   const normalized = ((nextIndex % n) + n) % n;
   if (normalized === state.index) return;
+  const direction = Math.sign(nextIndex - state.index) || 1;
   state.index = normalized;
   paintSlides();
+  animateOverlayTicks(direction);
   resetAutoAdvance();
   animateOverlayLiquid();
 }
@@ -906,7 +965,13 @@ function setupHome() {
   state.timers.push(window.setInterval(updateClock, 250));
   startOrbitClock();
 
-  const resizeOverlay = () => paintOverlay(state.index, { animate: false });
+  const resizeOverlay = () => {
+    if (state.overlayTickRaf) {
+      window.cancelAnimationFrame(state.overlayTickRaf);
+      state.overlayTickRaf = 0;
+    }
+    paintOverlay(state.index, { animate: false });
+  };
   window.addEventListener("resize", resizeOverlay);
   state.routeMotionCleanup.push(() => window.removeEventListener("resize", resizeOverlay));
 
@@ -1188,6 +1253,10 @@ function clearRouteTimers() {
   if (state.orbitRaf) {
     window.cancelAnimationFrame(state.orbitRaf);
     state.orbitRaf = 0;
+  }
+  if (state.overlayTickRaf) {
+    window.cancelAnimationFrame(state.overlayTickRaf);
+    state.overlayTickRaf = 0;
   }
   state.orbitCleanup.forEach((cleanup) => cleanup());
   state.orbitCleanup = [];
