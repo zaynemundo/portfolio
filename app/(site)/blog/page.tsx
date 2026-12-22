@@ -6,7 +6,7 @@ import { Reveal } from "@/app/components/Reveal";
 import { InsightsList } from "@/app/components/insights/InsightsList";
 
 export const metadata: Metadata = {
-  title: "Writing",
+  title: "Insights",
   // The same page also answers at /insights — this is the address search engines should keep.
   alternates: { canonical: "/insights" },
   description:

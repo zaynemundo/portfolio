@@ -57,7 +57,7 @@ const DEFAULTS: SiteSettingsData = {
     "A collection of graphic design, 2D illustration, campaign visuals, and website builds — each one taken from brief to measurable result.",
   blogPageHeading: "Insights",
   blogPageIntro:
-    "Notes on design, social growth, illustration, and the web.",
+    "Notes on design, creative strategy, and the web.",
 };
 
 export const getSiteSettings = unstable_cache(
