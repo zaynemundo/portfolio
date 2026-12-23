@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 168" fill="none">
+  <defs>
+    <path id="bail" d="M50 56Q44 56 38 51L13.7 34Q8.5 30 8.5 23.7V16Q8.5 8 17.5 8H82.5Q91.5 8 91.5 16V23.7Q91.5 30 86.3 34L62 51Q56 56 50 56Z"/>
+    <linearGradient id="edge" x1=".1" y1="0" x2=".7" y2="1">
+      <stop stop-color="#51483e"/><stop offset=".2" stop-color="#121315"/>
+      <stop offset=".43" stop-color="#b3aeab"/><stop offset=".55" stop-color="#fff"/>
+      <stop offset=".57" stop-color="#4e4a47"/><stop offset=".77" stop-color="#100e0c"/>
+      <stop offset="1" stop-color="#665e56"/>
+    </linearGradient>
+    <linearGradient id="room">
+      <stop stop-color="#3a3836"/><stop offset=".033" stop-color="#d4cdc4"/>
+      <stop offset=".058" stop-color="#fff"/><stop offset=".076" stop-color="#fff"/>
+      <stop offset=".09" stop-color="#7c7671"/><stop offset=".16" stop-color="#56524e"/>
+      <stop offset=".19" stop-color="#151311"/><stop offset=".205" stop-color="#f9f7f4"/>
+      <stop offset=".27" stop-color="#eae4dc"/><stop offset=".37" stop-color="#777777"/>
+      <stop offset=".38" stop-color="#202123"/><stop offset=".56" stop-color="#341707"/>
+      <stop offset=".72" stop-color="#9e958b"/><stop offset=".8" stop-color="#4e4e50"/>
+      <stop offset=".85" stop-color="#17181b"/><stop offset=".895" stop-color="#f9f7f4"/>
+      <stop offset=".96" stop-color="#9b9795"/><stop offset=".98" stop-color="#fefcf9"/>
+      <stop offset="1" stop-color="#252323"/>
+    </linearGradient>
+    <linearGradient id="silver">
+      <stop stop-color="#202123"/><stop offset=".055" stop-color="#7b7774"/>
+      <stop offset=".10" stop-color="#ebe7e1"/><stop offset=".17" stop-color="#fff"/>
+      <stop offset=".25" stop-color="#f8f7f4"/><stop offset=".32" stop-color="#c8c5c1"/>
+      <stop offset=".47" stop-color="#817b77"/><stop offset=".5" stop-color="#6e6b68"/>
+      <stop offset=".505" stop-color="#1a1818"/><stop offset=".65" stop-color="#101010"/>
+      <stop offset=".735" stop-color="#646568"/><stop offset=".75" stop-color="#d3d2cf"/>
+      <stop offset=".86" stop-color="#fff"/><stop offset=".94" stop-color="#aba9a7"/>
+      <stop offset="1" stop-color="#4f4943"/>
+    </linearGradient>
+    <linearGradient id="top" x2="0" y2="1">
+      <stop stop-color="#fcfcff"/><stop offset=".21" stop-color="#adaeaf"/>
+      <stop offset=".46" stop-color="#595553"/><stop offset=".49" stop-color="#191716"/>
+      <stop offset=".72" stop-color="#1d1715"/><stop offset=".8" stop-color="#858384"/>
+      <stop offset=".87" stop-color="#ecebea"/><stop offset="1" stop-color="#666360"/>
+    </linearGradient>
+    <radialGradient id="rivet" cx=".34" cy=".29" r=".71">
+      <stop stop-color="white"/><stop offset=".43" stop-color="#d4cfcc"/>
+      <stop offset=".61" stop-color="#8e8b8b"/><stop offset=".64" stop-color="#141517"/>
+      <stop offset=".86" stop-color="#3c3937"/><stop offset=".98" stop-color="#ebe8e4"/>
+    </radialGradient>
+    <linearGradient id="trigger" x1=".2" x2=".7" y2="1">
+      <stop stop-color="#fcfbfa"/><stop offset=".27" stop-color="#85817e"/>
+      <stop offset=".47" stop-color="#171619"/><stop offset=".6" stop-color="#201f1f"/>
+      <stop offset=".63" stop-color="#cbc7c1"/><stop offset=".8" stop-color="#fff"/>
+      <stop offset="1" stop-color="#696765"/>
+    </linearGradient>
+    <linearGradient id="foot" x1="0" y1="0" x2=".9" y2=".85">
+      <stop stop-color="#fff" stop-opacity="0"/><stop offset=".51" stop-color="#fff" stop-opacity="0"/>
+      <stop offset=".82" stop-color="#362515" stop-opacity=".18"/>
+      <stop offset="1" stop-color="#090702" stop-opacity=".88"/>
+    </linearGradient>
+  </defs>
+
+  <!-- The rounded bail catches two softboxes and the warm underside of the webbing. -->
+  <use href="#bail" stroke="url(#edge)" stroke-width="12"/>
+  <use href="#bail" stroke="#232123" stroke-width="10.8"/>
+  <use href="#bail" stroke="url(#room)" stroke-width="8.2" transform="translate(0 -1.1)"/>
+  <use href="#bail" stroke="#eee9e3" stroke-width="1.3" transform="translate(0 4.2)"/>
+  <path fill="url(#top)" d="M4 16Q4 3 17 3H83Q96 3 96 16L92 18Q93 11 84 11H16Q7 11 8 18Z"/>
+  <path stroke="#fff" stroke-width="2.4" stroke-linecap="round" d="M6.5 24V15Q6.5 6 14.2 4.5M92.5 21V14Q92.5 7.5 86.5 5.2M11 34L24 43.2M88 28Q85 32 78 36.5"/>
+  <path stroke="#141418" stroke-width="2.2" d="M10.9 24V16Q10.9 10 16 10H84Q89 10 89 16V24M10.9 24Q10.9 29 15 32L41 50M89 24Q89 29 85 32L59 50"/>
+  <path stroke="#fff" opacity=".8" stroke-width="1.2" d="M12.8 25V17Q12.8 12 17 12H83Q86.5 12 86.5 16V24M12.8 25Q13 29 16.5 30.5L39 46.5M86.5 24Q86.5 29 81 32L62 45.8"/>
+  <path fill="#fa682c" opacity=".7" d="M13.5 22Q13 13 16 13L22 13Q16 14 13.5 22M86.5 22Q87 13 84 13H77Q85 14 86.5 22"/>
+
+  <!-- Folded saddle, bearing and swivel. -->
+  <g stroke="#282623" stroke-width=".9">
+    <rect x="42" y="56" width="16" height="19" rx="2" fill="url(#silver)"/>
+    <path d="M32 54Q32 50 35.4 47.3Q39 45 50 45Q61 45 64.6 47.3Q68 50 68 54L63 61Q60 64 50 64T37 61Z" fill="url(#silver)"/>
+    <path d="M35 57Q50 59 65 57L63.3 63Q62.7 65 50 65T36.7 63Z" fill="url(#room)"/>
+    <path d="M35 72Q35 68 39 68H61Q65 68 65 72V77H35Z" fill="url(#silver)"/>
+  </g>
+  <path fill="url(#top)" opacity=".65" d="M32.5 53Q32 45 50 45T67.5 53Q52 48 32.5 53"/>
+  <path stroke="#fff" stroke-width="1.3" d="M34 53Q34 46 49 46.1M35.5 58Q50 60 64.5 58M36 71Q36 69 42 69H60"/>
+  <path stroke="#111" d="M42.2 65H57.8M36 72H64"/>
+
+  <!-- Heel behind the paper, moving trigger and thumb tab. -->
+  <path fill="url(#silver)" stroke="#322f2a" stroke-width=".9" d="M45 78L59 76C67 83 66 102 64 117H54L51 97H43Z"/>
+  <path fill="url(#trigger)" stroke="#1b1b1d" stroke-width=".85" d="M57 81Q60 84 63 93L74 92Q78 93 76 97L62 104Q58 106 55 100L47 88Z"/>
+  <path stroke="#fff" stroke-width="1.3" d="M63 94L74 93Q76 93 76 95M58 102L74 95"/>
+  <path fill="#171719" d="M53 94Q59 105 65 102L64 105L57 108L52 98Z"/>
+  <path fill="#170f0b" opacity=".6" d="M54 107L64.6 103 64 117H54Z"/>
+
+  <!-- Polished hook curls into the printed pass's eyelet. -->
+  <path fill="url(#silver)" stroke="#363231" d="M35 74Q50 73 65 74L63.5 82C62 91 52 91 47 99C43 106 41.8 115 42 123Q42 139 54 146Q56 150 51 155C36 153 28.5 141 28.5 124Q28.5 108 33 96Q36 90 35 84Z"/>
+  <path fill="url(#top)" d="M35 73H65Q66 76 64 77Q50 76 35 77Z"/>
+  <path fill="#333232" d="M38 79Q49 76.6 64 78L63.8 79.2Q56 78 38 79"/>
+  <path fill="#0e1011" d="M36 90Q32 99 33 111Q35 99 45 93Q53 90 56 86L47 82Z"/>
+  <path fill="#fff" d="M37 78Q39 77 42 78L43 87Q38 86 37 78M31 116Q35 97 44 95Q37 100 35.5 116Q31 137 44 148Q29 142 31 116"/>
+  <path fill="#171719" d="M38 113Q43 96 49 95Q41 108 41 122Q41 140 53 147L50 154Q33 146 38 113"/>
+  <path fill="#cfc9c3" d="M42 104C38 121 39 139 51 148C36 143 36.5 114 42 104"/>
+  <path fill="url(#foot)" d="M29 122Q29 152 51 155L55 147Q46 144 41 122Z"/>
+  <circle cx="47" cy="85" r="5" fill="#201d1a" stroke="#c9c4bf" stroke-width=".8"/>
+  <circle cx="47" cy="85" r="3.8" fill="url(#rivet)"/>
+</svg>

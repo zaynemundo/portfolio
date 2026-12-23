@@ -1,3 +1,5 @@
+@import url("/assets/studio-pass.css");
+
 /* ─────────────────────────────────────────────────────────────────────────────
    Zayne Mundo — zaynemundo.com
    Dark split-screen portfolio: orbit clock, vertical work reel, editorial pages.
@@ -943,26 +945,26 @@ html[data-invert="on"] .panel-left:not(.panel-left--project) {
   fill: #7e2e12;
 }
 
-.arc-copy:not(.about-arc) stop {
+.arc-copy stop {
   stop-color: var(--ink-bright);
 }
 
-.arc-copy:not(.about-arc) stop:nth-child(2) {
+.arc-copy stop:nth-child(2) {
   stop-color: var(--ink-bright);
   stop-opacity: 0.9;
 }
 
-.arc-copy:not(.about-arc) stop:nth-child(3) {
+.arc-copy stop:nth-child(3) {
   stop-color: var(--muted);
   stop-opacity: 0.55;
 }
 
-.arc-copy:not(.about-arc) stop:nth-child(4) {
+.arc-copy stop:nth-child(4) {
   stop-color: var(--muted);
   stop-opacity: 0.2;
 }
 
-.arc-copy:not(.about-arc) stop:nth-child(5) {
+.arc-copy stop:nth-child(5) {
   stop-color: var(--muted);
   stop-opacity: 0.06;
 }
@@ -1462,94 +1464,6 @@ html[data-invert="on"] .panel-left:not(.panel-left--project) {
 }
 
 /* ── About ───────────────────────────────────────────────────────────────── */
-
-.about-roll {
-  position: absolute;
-  inset: 0;
-  overflow: hidden auto;
-  overscroll-behavior: contain;
-  scrollbar-width: none;
-}
-
-.route-about .page-scroll:focus-visible,
-.about-roll:focus-visible {
-  outline-offset: -2px;
-}
-
-.about-roll::after {
-  content: "";
-  display: block;
-  height: calc((var(--prints) + 2) * 50%);
-}
-
-.about-stage {
-  position: sticky;
-  top: 0;
-  height: 100%;
-  overflow: hidden;
-  pointer-events: none;
-  container-type: size;
-}
-
-.about-arc text {
-  word-spacing: 0.07em;
-}
-
-.about-arc stop {
-  stop-color: white;
-}
-
-.about-prints {
-  position: absolute;
-  inset: 0;
-  mask-image: linear-gradient(transparent, black 9%, black 75%, transparent 87%);
-}
-
-.about-print {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: min(58cqw, 38cqh);
-  height: auto;
-  border: clamp(5px, 1.3cqw, 10px) solid white;
-  background: white;
-  box-shadow: 0 2px 5px #1709011a, 0 16px 32px -9px #17090142;
-  transform: translateY(110cqh);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .about-roll {
-    mask-image: linear-gradient(black calc(100% - 82px), transparent calc(100% - 60px));
-  }
-
-  .about-roll::after {
-    height: 84px;
-  }
-
-  .about-stage {
-    position: relative;
-    height: auto;
-    container-type: inline-size;
-  }
-
-  .about-arc {
-    position: relative;
-    height: 80svh;
-  }
-
-  .about-prints {
-    position: static;
-    mask-image: none;
-  }
-
-  .about-print {
-    position: static;
-    display: block;
-    width: min(76%, 480px);
-    margin: 0 auto 36px;
-    transform: none;
-  }
-}
 
 @media (min-width: 901px) {
   .route-about .top-nav {

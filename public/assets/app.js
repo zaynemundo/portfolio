@@ -1,3 +1,4 @@
+import { studioPass, mountStudioPass } from "./studio-pass.js";
 import { modelViewer, setupModelViewer } from "./project-view.js";
 import { PROFILE, PROJECTS, GALLERY } from "./data.js";
 
@@ -1017,49 +1018,6 @@ function setupHome() {
 
 /* ── About ───────────────────────────────────────────────────────────────── */
 
-function aboutRoll() {
-  const prints = ["jr-design", "sarad-lash-academy", "nordic-home-healthcare", "al-kabayel", "office-inspirations", "hazar"]
-    .map(projectBySlug).filter(Boolean);
-  const loading = window.innerWidth <= 900 ? "lazy" : "eager";
-  return `
-    <div class="about-roll" role="region" aria-label="Selected project photos" tabindex="0" style="--prints:${prints.length}">
-      <div class="about-stage">
-        <svg class="arc-copy about-arc" viewBox="0 0 600 784" role="img" aria-label="Beyond the pixels — about Zayne Mundo">
-          <defs>
-            <path id="about-arc-path" d="M75 955 A790 790 0 0 1 865 165"/>
-            <linearGradient id="about-fade" gradientUnits="userSpaceOnUse" x1="0" y1="735" x2="660" y2="75">
-              <stop offset=".06" stop-opacity="0"/>
-              <stop offset=".16"/>
-              <stop offset=".37"/>
-              <stop offset=".63" stop-opacity=".65"/>
-              <stop offset=".8" stop-opacity=".34"/>
-              <stop offset=".87" stop-opacity="0"/>
-            </linearGradient>
-            <mask id="about-window" maskUnits="userSpaceOnUse" x="0" y="0" width="600" height="784">
-              <rect width="600" height="784" fill="url(#about-fade)"/>
-            </mask>
-          </defs>
-          <g mask="url(#about-window)">
-            <g class="about-wheel" fill="currentColor" font-size="100" text-anchor="middle">
-              <text>
-                <textPath href="#about-arc-path" startOffset="50%" textLength="602" lengthAdjust="spacingAndGlyphs">Beyond the pixels<tspan class="arc-accent">.</tspan></textPath>
-              </text>
-              <text transform="rotate(-270 865 955)">
-                <textPath href="#about-arc-path" startOffset="50%" textLength="602" lengthAdjust="spacingAndGlyphs">${escapeHtml(PROFILE.name)}<tspan class="arc-accent">.</tspan></textPath>
-              </text>
-            </g>
-          </g>
-        </svg>
-        <div class="about-prints">
-          ${prints.map((project) => `
-            <img class="about-print" src="${project.heroSm}" alt="${escapeHtml(project.title)} — ${escapeHtml(project.heroAlt)}"
-                 width="640" height="800" loading="${loading}" decoding="async" draggable="false">
-          `).join("")}
-        </div>
-      </div>
-    </div>`;
-}
-
 function renderAbout() {
   const experience = [
     { period: "2025 — Now", role: "Graphic Designer · Assistant Marketing", org: "Office Inspirations" },
@@ -1127,7 +1085,7 @@ function renderAbout() {
         </div>
       </div>
     </div>`;
-  return shell("about", leftPanel("about", aboutRoll(), null), right);
+  return shell("about", leftPanel("about", studioPass(PROJECTS, escapeHtml), null), right);
 }
 
 /* ── Playground ──────────────────────────────────────────────────────────── */
@@ -1605,7 +1563,7 @@ async function renderRoute({ focus = false } = {}) {
     setupHome();
   } else if (state.route === "about") {
     app.innerHTML = renderAbout();
-    initAboutRoll();
+    state.routeMotionCleanup.push(mountStudioPass(app.querySelector(".about-roll"), reduceMotion));
     setMeta("About — Zayne Mundo", "A bit more about Zayne Mundo: designer, developer and founder of Corez.pro, based in Dubai.");
   } else if (state.route === "playground") {
     app.innerHTML = renderPlayground();
@@ -2043,6 +2001,8 @@ function cursorModeFor(target) {
   if (target.closest("[data-sound]")) return ["sound", state.soundOn ? "On" : "Off"];
   if (target.closest(".project-close")) return ["close", "Close"];
   if (target.closest(".gallery-item, [data-artwork]")) return ["focus", "Focus"];
+  if (target.closest(".pass-card")) return ["see", "View project"];
+  if (target.closest(".pass-pager")) return ["hover", ""];
   if (target.closest(".about-roll")) return ["scroll", "Scroll"];
   if (target.closest(".about-portrait.is-cloth-ready")) return ["drag", "Drag"];
   if (target.closest(".route-home .hero-slide.is-active, .route-home .carousel, .route-home .project-overlay")) {
@@ -2302,79 +2262,6 @@ function scrambleLabel(el, value, duration = 430, delay = 0) {
   };
   el.classList.add("is-scrambling");
   window.requestAnimationFrame(run);
-}
-
-function initAboutRoll() {
-  const roll = app.querySelector(".about-roll");
-  const wheel = roll.querySelector(".about-wheel");
-  const prints = [...roll.querySelectorAll(".about-print")];
-  let position = 0, speed = 0, target = 0, frame = 0, last = 0, range = 0;
-
-  function draw() {
-    // Rotate the opening line out and the signature in about the path's centre.
-    wheel.setAttribute("transform", `rotate(${position * 270} 865 955)`);
-    // One unit between prints, with room at either end for the lettering.
-    const travel = position * (prints.length + 2);
-    prints.forEach((print, i) => {
-      const t = Math.max(-1.6, Math.min(1.6, travel - i - 1.5));
-      const x = (i % 2 ? 56 : 43) + 24 * t + 12 * t * t;
-      const y = 46 - 47 * t;
-      const tilt = (i % 2 ? 9 : -9) + 14 * t;
-      print.style.transform = `translate3d(${x}cqw, ${y}cqh, 0) translate(-50%, -50%) rotate(${tilt}deg)`;
-    });
-  }
-
-  // Critically damped tracking lets a wheel tick settle gently and a trackpad
-  // reverse immediately. Leave scrolling itself to the browser in both panels.
-  function turn(now) {
-    const dt = Math.min(0.064, Math.max(0, now - last) / 1000);
-    last = now;
-    const gap = position - target;
-    const decay = Math.exp(-20 * dt);
-    const drift = (speed + 20 * gap) * dt;
-    position = target + (gap + drift) * decay;
-    speed = (speed - 20 * drift) * decay;
-    if (Math.abs(position - target) < 0.00002 && Math.abs(speed) < 0.0004) {
-      position = target;
-      speed = frame = 0;
-    } else {
-      frame = requestAnimationFrame(turn);
-    }
-    draw();
-  }
-
-  function measure() {
-    cancelAnimationFrame(frame);
-    speed = frame = 0;
-    range = reduceMotion.matches || !roll.clientHeight ? 0 : roll.scrollHeight - roll.clientHeight;
-    if (range) {
-      position = target = clamp01(roll.scrollTop / range);
-      draw();
-    } else {
-      wheel.removeAttribute("transform");
-      prints.forEach((print) => print.style.removeProperty("transform"));
-    }
-  }
-
-  function update() {
-    if (!range) return;
-    target = clamp01(roll.scrollTop / range);
-    if (!frame && position !== target) {
-      last = performance.now();
-      frame = requestAnimationFrame(turn);
-    }
-  }
-
-  const resize = new ResizeObserver(measure);
-  resize.observe(roll);
-  roll.addEventListener("scroll", update, { passive: true });
-  reduceMotion.addEventListener("change", measure);
-  state.routeMotionCleanup.push(() => {
-    cancelAnimationFrame(frame);
-    resize.disconnect();
-    roll.removeEventListener("scroll", update);
-    reduceMotion.removeEventListener("change", measure);
-  });
 }
 
 /* A small silk simulation for the About portrait. Rows of the photo are
@@ -2658,7 +2545,7 @@ function prepareRouteMotion() {
     hero.classList.add("motion-media", "motion-media--hero");
     hero.style.setProperty("--motion-delay", "80ms");
   });
-  document.querySelectorAll(".arc-copy").forEach((arc) => arc.classList.add("motion-arc"));
+  document.querySelectorAll(".arc-copy, .pass-stage").forEach((arc) => arc.classList.add("motion-arc"));
   if (state.route === "about") initAboutCloth();
 }
 
