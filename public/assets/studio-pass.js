@@ -1,32 +1,87 @@
-// A swatch book on a swivel. The printed cards are also real case-study links.
+// The artwork is one sheet of six scenes in reading order, three per row.
+const deck = [
+  {
+    title: "My tiny roommate",
+    subject: "Pet hamster",
+    art: "A hamster in black glasses and an orange scarf holding a sunflower seed",
+    note: "The hamster is my pet. The glasses are mine. I thought we could share them for a few pictures.",
+    ink: "#244eb3",
+  },
+  {
+    title: "My first sushi",
+    subject: "In the kitchen",
+    art: "My hamster rolling sushi on a bamboo mat",
+    note: "I love to cook, and I made sushi for the first time. Please admire the roll for a second before you eat it.",
+    ink: "#ae381d",
+  },
+  {
+    title: "The Hatta hike",
+    subject: "Hatta, Dubai",
+    art: "A tiny hiker with an orange backpack looking out over Hatta Dam",
+    note: "I hiked in Hatta, Dubai. Those rocky peaks and that stretch of blue are the Dubai I’d put on a postcard.",
+    ink: "#006b79",
+  },
+  {
+    title: "Up in the air",
+    subject: "Travel",
+    art: "My hamster in headphones watching the sunset from a plane",
+    note: "I love travelling. On this trip, I’ve given my hamster the window seat.",
+    ink: "#234e6d",
+  },
+  {
+    title: "One more page",
+    subject: "Studying",
+    art: "My hamster with a pencil and an open notebook under a green desk lamp",
+    note: "I like studying. My hamster can borrow the pencil, but I still have to do the reading.",
+    ink: "#20604a",
+  },
+  {
+    title: "One more rep",
+    subject: "At the gym",
+    art: "My hamster in a headband lifting a miniature barbell",
+    note: "I like going to the gym. That barbell looks a lot heavier when you’re the size of a hamster.",
+    ink: "#a13d09",
+  },
+];
+
 const twoDigits = (n) => String(n).padStart(2, "0");
 const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
 
-function print(project, index, escape) {
-  const name = escape(project.title);
+const flipIcon = `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M3 10a9.2 9.2 0 0 1 16.5-3L21 9M21 3v6h-6M21 14A9.2 9.2 0 0 1 4.5 17L3 15M3 21v-6h6"/>
+</svg>`;
+
+function print({ title, subject, art, note, ink }, index, escape) {
+  const number = twoDigits(index + 1);
+  const scene = `${(index % 3) * 50}% ${Math.floor(index / 3) * 100}%`;
   return `
-    <a class="pass-card" href="/work/${project.slug}" draggable="false" aria-label="View ${name} project">
-      <span class="pass-eyelet" aria-hidden="true"></span>
-      <span class="pass-head" aria-hidden="true">
-        <b>ZM<span>.</span></b>
-        <span>STUDIO  /  ${twoDigits(index + 1)}</span>
+    <button class="pass-card" type="button" aria-pressed="false" aria-label="Flip card — ${escape(title)}" aria-describedby="pass-photo-${number}">
+      <span class="pass-turn" style="--scene:${scene};--stamp-ink:${ink}">
+        <span class="pass-face pass-front">
+          <span class="pass-eyelet" aria-hidden="true"></span>
+          <span class="pass-head"><b>ZM<span>.</span></b><span>OFF DUTY / ${number}</span></span>
+          <span id="pass-photo-${number}" class="pass-photo" role="img" aria-label="${escape(art)}"></span>
+          <span class="pass-note">
+            <span><strong>${escape(title)}</strong><small>${escape(subject)}</small></span>
+            <span class="pass-flip">Flip ${flipIcon}</span>
+          </span>
+        </span>
+        <span class="pass-face pass-back" aria-hidden="true">
+          <span class="pass-eyelet"></span>
+          <span class="pass-postmark">
+            <span>From Zayne<br>Dubai, UAE</span>
+            <span class="pass-stamp"></span>
+          </span>
+          <span class="pass-letter" id="pass-letter-${number}">${escape(note)}</span>
+          <span class="pass-sign"><i>— Zayne</i>${flipIcon}</span>
+        </span>
       </span>
-      <img src="${project.heroSm}" alt="${escape(project.heroAlt)}" width="640" height="800"
-           loading="${window.innerWidth <= 900 ? "lazy" : "eager"}" decoding="async" draggable="false">
-      <span class="pass-note">
-        <span><strong>${name}</strong><small>${escape(project.category)} &nbsp; / &nbsp; ${escape(project.year)}</small></span>
-        <svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.3" aria-hidden="true">
-          <path d="M4 24 24 4M5 4h19v19"/>
-        </svg>
-      </span>
-    </a>`;
+    </button>`;
 }
 
-export function studioPass(projects, escape) {
-  const order = ["hazar", "jr-design", "sarad-lash-academy", "corez", "al-kabayel", "nordic-home-healthcare", "office-inspirations"];
-  const deck = order.map((slug) => projects.find((p) => p.slug === slug)).filter(Boolean);
+export function studioPass(escape) {
   return `
-    <div class="about-roll" role="region" aria-label="Studio passes. Scroll or use the arrow keys to browse projects." tabindex="0" style="--turns:${deck.length - 1}">
+    <div class="about-roll" role="region" aria-label="Off duty. Scroll or use the arrow keys to browse personal cards." tabindex="0" style="--turns:${deck.length - 1}">
       <div class="pass-stage">
         <div class="pass-scene">
           <svg class="pass-orbit" viewBox="0 0 600 810" aria-hidden="true">
@@ -49,13 +104,13 @@ export function studioPass(projects, escape) {
               <span class="pass-band pass-band-back"></span>
               <span class="pass-band pass-band-front"><span>✳ &nbsp; ZAYNE MUNDO &nbsp; ✳ &nbsp; ZAYNE MUNDO &nbsp; ✳</span></span>
             </span>
-            ${deck.map((project, i) => print(project, i, escape)).join("")}
+            ${deck.map((card, i) => print(card, i, escape)).join("")}
           </div>
         </div>
-        <div class="pass-pager" role="group" aria-label="Browse studio passes">
-          <button type="button" aria-label="Previous project" data-step="-1">←</button>
+        <div class="pass-pager" role="group" aria-label="Browse personal cards">
+          <button type="button" aria-label="Previous card" data-step="-1">←</button>
           <span aria-live="polite" aria-atomic="true"><b>01</b> / ${twoDigits(deck.length)}</span>
-          <button type="button" aria-label="Next project" data-step="1">→</button>
+          <button type="button" aria-label="Next card" data-step="1">→</button>
         </div>
       </div>
     </div>`;
@@ -78,6 +133,13 @@ export function mountStudioPass(roll, reduced) {
   let position = 0, target = 0, velocity = 0;
   let swing = 0, speed = 0, drag = null, ignoreClick = false;
 
+  function flip(card, showNote) {
+    card.setAttribute("aria-pressed", String(showNote));
+    card.querySelector(".pass-front").setAttribute("aria-hidden", String(showNote));
+    card.querySelector(".pass-back").setAttribute("aria-hidden", String(!showNote));
+    card.setAttribute("aria-describedby", card.querySelector(showNote ? ".pass-letter" : ".pass-photo").id);
+  }
+
   function select(index) {
     if (active === index) return;
     active = index;
@@ -86,6 +148,7 @@ export function mountStudioPass(roll, reduced) {
     cards.forEach((card, i) => {
       const visible = i === index;
       card.inert = !visible && !(reduced.matches && !narrow.matches);
+      if (card.inert && card.getAttribute("aria-pressed") === "true") flip(card, false);
       if (visible) card.setAttribute("aria-current", "true");
       else card.removeAttribute("aria-current");
     });
@@ -195,19 +258,18 @@ export function mountStudioPass(roll, reduced) {
     if (narrow.matches) portrait.after(roll);
     else panel.prepend(roll);
     roll.setAttribute("aria-label", narrow.matches
-      ? "Studio passes. Swipe or use the arrows to browse projects."
-      : "Studio passes. Scroll or use the arrow keys to browse projects.");
+      ? "Off duty. Swipe or use the arrows to browse personal cards."
+      : "Off duty. Scroll or use the arrow keys to browse personal cards.");
     layout();
   }
 
   listen(roll, "scroll", scroll);
   listen(roll, "click", (event) => {
     const button = event.target.closest("[data-step]");
-    if (button) advance(Number(button.dataset.step));
-    if (ignoreClick && event.detail && event.target.closest(".pass-card")) {
-      event.preventDefault();
-      event.stopPropagation();
-    }
+    if (button) return advance(Number(button.dataset.step));
+    const card = event.target.closest(".pass-card");
+    if (!card || card.inert || (ignoreClick && event.detail)) return;
+    flip(card, card.getAttribute("aria-pressed") !== "true");
   });
   listen(roll, "keydown", (event) => {
     if ((reduced.matches && !narrow.matches) || event.ctrlKey || event.altKey || event.metaKey) return;
@@ -218,7 +280,7 @@ export function mountStudioPass(roll, reduced) {
   });
   listen(roll, "pointerdown", (event) => {
     ignoreClick = false;
-    if ((reduced.matches && !narrow.matches) || event.button !== 0 || !event.isPrimary || event.target.closest("button")) return;
+    if ((reduced.matches && !narrow.matches) || event.button !== 0 || !event.isPrimary || event.target.closest("[data-step]")) return;
     drag = { id: event.pointerId, x: event.clientX, lean: 0 };
   });
   listen(roll, "pointermove", (event) => {
@@ -237,8 +299,8 @@ export function mountStudioPass(roll, reduced) {
   });
   function release(event) {
     if (drag?.id !== event.pointerId) return;
-    // Touch starts with implicit capture on the link. Transferring capture
-    // to the roll also sends a bubbling loss event from that link.
+    // Touch starts with implicit capture on the card. Transferring capture
+    // to the roll also sends a bubbling loss event from that card.
     if (event.type === "lostpointercapture" && event.target !== roll) return;
     if (event.type === "pointerup" && Math.abs(drag.lean) > 6) advance(Math.sign(drag.lean));
     drag = null;

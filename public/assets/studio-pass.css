@@ -1,4 +1,4 @@
-/* About — suspended project passes */
+/* About — Off Duty postcards */
 .about-roll {
   position: absolute;
   inset: 0;
@@ -156,13 +156,43 @@ html[data-invert="on"] .about-roll {
   top: -4cqw;
   width: 51.5cqw;
   margin-left: -25.75cqw;
-  padding: 0 1.55cqw;
+  padding: 0;
+  display: block;
+  border: 0;
+  appearance: none;
+  text-align: left;
+  background: none;
+  cursor: pointer;
+  perspective: 140cqw;
   transform-origin: 50% 4cqw;
   border-radius: 2.3cqw;
-  overflow: hidden;
   user-select: none;
   color: #191511;
-  text-decoration: none;
+}
+
+.pass-turn {
+  display: block;
+  position: relative;
+  transform-style: preserve-3d;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .pass-turn { transition: transform 560ms cubic-bezier(.26,.65,.28,1); }
+}
+
+.pass-card[aria-pressed="true"] .pass-turn {
+  transform: rotateY(180deg);
+}
+
+.pass-face {
+  display: block;
+  position: relative;
+  padding: 0 1.55cqw;
+  overflow: hidden;
+  border-radius: inherit;
+  backface-visibility: hidden;
   background: linear-gradient(110deg, #fffbf8, #f8f7f4 70%, #e8e5e2);
   box-shadow:
     inset 0 0 0 1px #ffffffdd,
@@ -172,7 +202,7 @@ html[data-invert="on"] .about-roll {
     0.9cqw 2.5cqw 4cqw #29160020;
 }
 
-.pass-card::after {
+.pass-face::after {
   position: absolute;
   content: "";
   inset: 0;
@@ -220,41 +250,119 @@ html[data-invert="on"] .about-roll {
   letter-spacing: -0.09em;
 }
 
-.pass-card img {
+.pass-photo,
+.pass-stamp {
   display: block;
-  width: 100%;
-  height: 51.5cqw;
-  object-fit: cover;
-  border-radius: 1cqw;
-  pointer-events: none;
+  position: relative;
+  aspect-ratio: 1;
+  overflow: hidden;
 }
 
-.pass-card[href$="/hazar"] img {
-  object-position: center top;
+.pass-photo {
+  border-radius: 1cqw;
+}
+
+/* A small bleed keeps the neighbouring scene out of fractional pixel edges. */
+.pass-photo::before,
+.pass-stamp::before {
+  content: "";
+  position: absolute;
+  inset: -1%;
+  background: url("/assets/media/off-duty.webp") var(--scene) / 300% 200% no-repeat;
 }
 
 .pass-note {
-  height: 12.4cqw;
+  height: 13.5cqw;
 }
 
 .pass-note strong {
   display: block;
-  font: 800 3.75cqw/1 var(--display);
+  font: 800 3.85cqw/1 var(--display);
   letter-spacing: -0.045em;
 }
 
 .pass-note small {
   display: block;
-  font: 500 1.54cqw/1.2 var(--mono);
+  font: 500 1.72cqw/1.2 var(--mono);
   letter-spacing: 0.045em;
   text-transform: uppercase;
   margin-top: 1.1cqw;
 }
 
-.pass-note svg {
-  width: 4.1cqw;
-  height: 4.1cqw;
+.pass-flip {
+  display: flex;
+  align-items: center;
+  gap: 0.85cqw;
+  font: 500 1.8cqw/1 var(--mono);
+  text-transform: uppercase;
+}
+
+.pass-flip svg,
+.pass-sign svg {
+  width: 3.6cqw;
+  height: 3.6cqw;
   flex: none;
+}
+
+.pass-back {
+  position: absolute;
+  inset: 0;
+  transform: rotateY(180deg);
+  display: flex;
+  flex-direction: column;
+  padding: 0 4.1cqw;
+  background:
+    linear-gradient(#83614010 1px, transparent 1px) center / 3cqw 3cqw,
+    linear-gradient(90deg, #83614010 1px, transparent 1px) center / 3cqw 3cqw,
+    linear-gradient(120deg, #fffdf5, #f8f0dc);
+}
+
+.pass-postmark,
+.pass-sign {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: var(--stamp-ink);
+}
+
+.pass-postmark {
+  position: relative;
+  height: 21cqw;
+  padding-top: 2cqw;
+  font: 500 1.9cqw/1.4 var(--mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.pass-stamp {
+  width: 12.8cqw;
+  transform: rotate(7deg);
+  border: 0.75cqw solid white;
+  outline: 0.5cqw dotted white;
+  box-shadow: 0.2cqw 0.4cqw 1cqw #60401d38;
+}
+
+.pass-postmark::after {
+  content: "";
+  position: absolute;
+  right: 7.5cqw;
+  top: 13cqw;
+  width: 14cqw;
+  height: 4.5cqw;
+  transform: rotate(-10deg);
+  opacity: 0.72;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 84 27' fill='none' stroke='%23262420' stroke-width='1.2'%3E%3Cpath d='M0 5q10 -6 21 0t21 0t21 0t21 0M0 13q10 -6 21 0t21 0t21 0t21 0M0 21q10 -6 21 0t21 0t21 0t21 0'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+.pass-letter {
+  margin: auto 0;
+  font: italic 400 4.52cqw/1.1 var(--serif);
+  text-wrap: pretty;
+}
+
+.pass-sign {
+  height: 13.5cqw;
+  font: 400 4.1cqw/1 var(--serif);
 }
 
 .panel-left--about .left-controls {
@@ -301,6 +409,11 @@ html[data-invert="on"] .about-roll {
 @container (max-width: 480px) {
   .pass-pager { bottom: 58px; }
   .pass-scene { width: min(95cqw, 62cqh); top: 42%; }
+  .pass-head { font-size: 2.15cqw; letter-spacing: 0; }
+  .pass-note strong { font-size: 4.1cqw; }
+  .pass-note small, .pass-flip { font-size: 2.3cqw; }
+  .pass-postmark { font-size: 2.4cqw; }
+  .pass-letter { font-size: 4.95cqw; }
 }
 
 @media (max-width: 900px) {
@@ -333,6 +446,5 @@ html[data-invert="on"] .about-roll {
   .pass-scene { width: min(100%, 730px); margin: auto; aspect-ratio: auto; }
   .pass-card { display: block; width: 68cqw; margin: 6cqw auto; }
   .pass-head, .pass-note { padding-inline: 2cqw; }
-  .pass-card img { height: auto; }
   .pass-orbit, .pass-hardware, .pass-pager, .pass-eyelet { display: none; }
 }

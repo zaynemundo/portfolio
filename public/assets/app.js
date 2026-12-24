@@ -1085,7 +1085,7 @@ function renderAbout() {
         </div>
       </div>
     </div>`;
-  return shell("about", leftPanel("about", studioPass(PROJECTS, escapeHtml), null), right);
+  return shell("about", leftPanel("about", studioPass(escapeHtml), null), right);
 }
 
 /* ── Playground ──────────────────────────────────────────────────────────── */
@@ -2001,8 +2001,7 @@ function cursorModeFor(target) {
   if (target.closest("[data-sound]")) return ["sound", state.soundOn ? "On" : "Off"];
   if (target.closest(".project-close")) return ["close", "Close"];
   if (target.closest(".gallery-item, [data-artwork]")) return ["focus", "Focus"];
-  if (target.closest(".pass-card")) return ["see", "View project"];
-  if (target.closest(".pass-pager")) return ["hover", ""];
+  if (target.closest(".pass-card, .pass-pager")) return ["hover", ""];
   if (target.closest(".about-roll")) return ["scroll", "Scroll"];
   if (target.closest(".about-portrait.is-cloth-ready")) return ["drag", "Drag"];
   if (target.closest(".route-home .hero-slide.is-active, .route-home .carousel, .route-home .project-overlay")) {
